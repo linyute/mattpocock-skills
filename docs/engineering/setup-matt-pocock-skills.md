@@ -1,94 +1,94 @@
-## 它的功能
+## 功能說明
 
-`setup-matt-pocock-skills` 回答關於一個儲存庫的三個問題：issue 存放在哪裡、triage 標籤稱作什麼，以及領域文件位於何處。它將答案記錄為 `docs/agents/` 下的 Markdown 檔案。
+`setup-matt-pocock-skills` 針對一個儲存庫回答三個問題：議題存放在哪裡、分流標籤叫什麼名稱，以及領域文件放在哪裡。它將答案記錄為 `docs/agents/` 底下的 markdown 檔案。
 
-這些檔案是不同儲存庫之間唯一變化的內容。Skills 本身在各處都是相同的；它們在執行時讀取 `docs/agents/issue-tracker.md` 並按照其指示操作。這就是為什麼這組技能不綁定於 GitHub，以及為什麼從不需要編輯任何 skill 檔案來將其指向其他地方。以「將 skills 連結至自訂 issue 追蹤器」呼叫它，適用於任何你可以透過程式設計方式連線的工具，且對 skills 零變更。
+這些檔案是各儲存庫之間唯一會不同的東西。技能本身在任何地方都完全相同。它們在執行時讀取 `docs/agents/issue-tracker.md`，並照其內容行事。這就是為什麼這套技能不受限於 GitHub，也是你從不需要編輯技能檔案來指向其他追蹤器的原因。以「將技能連結到自訂議題追蹤器」來呼叫它，對任何你能以程式方式連線的東西都有效，且不需要更動技能。
 
-它是一個 prompt 導向的 skill，而非確定性指令碼。它讀取你的 `git remote`、既有的 `CLAUDE.md`、既有的 `GLOSSARY.md`，提議它所找到的內容，並在寫入任何內容之前等待你的確認。
+它是由提示驅動的技能，而非確定性的指令碼。它會讀取你的 `git remote`、`CLAUDE.md` 與 `GLOSSARY.md`，提出它的發現，並在寫入任何內容之前等待你確認。
 
-## 何時使用它
+## 何時使用
 
-你透過輸入 `/setup-matt-pocock-skills` 來呼叫它；[agent](https://www.aihero.dev/ai-coding-dictionary/agent) 不會自行使用它。它被特意標記為不可呼叫（non-invokable），因此沒有其他 skill 可以為你觸發它。
+你需要輸入 `/setup-matt-pocock-skills` 來呼叫它；[代理程式（agent）](https://www.aihero.dev/ai-coding-dictionary/agent)不會自行使用它。它的 Metadata 刻意標記為不可呼叫，所以其他技能無法替你觸發它。
 
-每個儲存庫使用一次，在首次使用任何其他工程 skill 之前。如果 [triage](https://aihero.dev/skills-triage)、[to-spec](https://aihero.dev/skills-to-spec)、[to-tickets](https://aihero.dev/skills-to-tickets) 或 [wayfinder](https://aihero.dev/skills-wayfinder) 開始猜測你的 issue 該去哪裡，或者套用你的追蹤器沒有的標籤，代表它們尚未在此設定。已經進行到一半的專案儲存庫也是執行它的好地方；該 skill 會讀取既有的內容，先前的成果不會浪費。
+每個儲存庫使用一次，並在第一次使用任何其他工程技能之前執行。如果 [triage](https://aihero.dev/skills-triage)、[to-spec](https://aihero.dev/skills-to-spec)、[to-tickets](https://aihero.dev/skills-to-tickets) 或 [wayfinder](https://aihero.dev/skills-wayfinder) 開始猜測你的議題該放哪裡，或套用你的追蹤器沒有的標籤，就表示這個儲存庫尚未完成設定。你可以在專案進行到一半時於儲存庫中執行它。此技能會讀取已經存在的內容，所以不會失去先前的任何工作。
 
 ## 先決條件
 
-它會寫入你執行它的儲存庫中：
+它會寫入你執行它的儲存庫：
 
 | 它寫入的內容 | 位置 |
 | --- | --- |
 | `issue-tracker.md` | `docs/agents/` |
 | `domain.md` | `docs/agents/` |
-| `triage-labels.md` | `docs/agents/`，僅在安裝了 `triage` skill 時 |
-| 一個 `## Agent skills` 區塊 | `CLAUDE.md` / `AGENTS.md` 中已存在者 |
+| `triage-labels.md` | `docs/agents/`，僅在已安裝 `triage` 技能時 |
+| 一個 `## Agent skills` 區塊 | `CLAUDE.md` 或 `AGENTS.md` 中已存在的那一個 |
 
-所有這些都是會被 commit 的 Markdown。沒有使用者層級或全域模式：設定存在於儲存庫中，因此每個儲存庫都會獲得自己的複本。
+你將這一切都以 markdown 提交。沒有使用者層級或全域模式。設定檔存在於儲存庫中，所以每個儲存庫都有自己的副本。
 
-## 三個決定
+## 三項決定
 
-它在每個小節開頭給出建議的答案，並跳過任何已經確定過的探索。大多數執行只需兩次確認即可完成。
+每個段落一開始都會先給出建議的答案，並略過它的探索已經回答的任何問題。多數執行只需要兩次確認。
 
-| 決定 | 它提議的內容 | 它何時會真正詢問 |
+| 決定 | 它提出的建議 | 何時詢問 |
 | --- | --- | --- |
-| **Issue 追蹤器** | 與你的 `git remote` 相符的追蹤器 | 總是詢問：這是唯一真正的選擇 |
-| **Triage 標籤** | 保留五個標準名稱（`needs-triage`、`needs-info`、`ready-for-agent`、`ready-for-human`、`wontfix`） | 僅在安裝了 `triage` skill 時 |
-| **領域文件** | 單一上下文：根目錄下的一個 `GLOSSARY.md` 加上 `docs/adr/` | 僅在偵測到 monorepo 跡象時，隨後它會提供多上下文的 `GLOSSARY-MAP.md` |
+| **議題追蹤器** | 與你的 `git remote` 相符的那一個 | 一律詢問，因為這是唯一真正的選擇 |
+| **分流標籤** | 保留五個標準名稱（`needs-triage`、`needs-info`、`ready-for-agent`、`ready-for-human`、`wontfix`） | 僅在已安裝 `triage` 技能時 |
+| **領域文件** | 單一上下文：根目錄一份 `GLOSSARY.md` 加上 `docs/adr/` | 僅在它發現 monorepo 的跡象時，此時它會提供多上下文的 `GLOSSARY-MAP.md` |
 
 追蹤器選項：
 
-| 選項 | Issue 存放處 | 需要 |
+| 選項 | 議題存放位置 | 需要 |
 | --- | --- | --- |
-| **GitHub** | 該儲存庫的 GitHub Issues | `gh` CLI |
-| **GitLab** | 該儲存庫的 GitLab Issues | `glab` CLI |
-| **本地 Markdown** | 本儲存庫中 `.scratch/<feature>/` 下的檔案 | 無：完全不需要遠端 |
-| **其他** | 任何你指定的地方 | 來自你描述工作流程的一段文字 |
+| **GitHub** | 儲存庫的 GitHub Issues | `gh` CLI |
+| **GitLab** | 儲存庫的 GitLab Issues | `glab` CLI |
+| **本機 markdown** | 此儲存庫中 `.scratch/<feature>/` 底下的檔案 | 不需要任何東西，甚至不需要遠端 |
+| **其他** | 你指定的任何地方 | 你以一段文字描述工作流程 |
 
-前三個選項在 skill 中隨附範本，開箱即用。本地 Markdown 是一等公民選項，而非退而求其次的備案：完全支援沒有遠端的個人專案。有一個注意事項值得重申：如果你使用的是 GitHub，請不要使用本地 Markdown。它們是替代方案，而非層級關係。
+前三者以範本形式隨技能提供，開箱即用。本機 markdown 是完整的選項，而不是備援方案。此技能支援沒有遠端的個人專案。有一個注意事項：如果你使用 GitHub，就不要使用本機 markdown。它們是互相替代的，請擇一。
 
-「其他」也不是虛設。這正是 Jira、Linear、Azure DevOps 和 Beads 都能運作的原因：你描述工作流程，該 skill 將你的文字記錄在 `docs/agents/issue-tracker.md` 中，而下游的 skills 則遵循該文字說明。社群已經實踐了這一點：透過 [MCP](https://www.aihero.dev/ai-coding-dictionary/mcp) 的 Jira 變體、類似 `gh` 形式的 Gitea CLI、手動建構的本地儀表板。
+「其他」也是完整的選項。Jira、Linear、Azure DevOps 與 Beads 都是這樣運作的。你描述工作流程，技能會將你的文字記錄在 `docs/agents/issue-tracker.md` 中，下游技能便依照該文字行事。使用者已經建構出這類東西：透過 [MCP](https://www.aihero.dev/ai-coding-dictionary/mcp) 的 Jira 變體、形狀類似 `gh` 的 Gitea CLI，以及手工建構的本機儀表板。
 
 ## 常見問題
 
-**我必須使用 GitHub 嗎？**
+**我一定要使用 GitHub 嗎？**
 
-不需要。GitHub、GitLab 以及 `.scratch/` 下的本地 Markdown 都隨附現成的範本，其他任何工具都可以透過「其他」路徑運作。這是記錄中重複最多次的問題，字句大致如下：*「硬性綁定到 github 嗎」*、*「我可以使用 GitLab / Jira 嗎」*、*「那 Azure DevOps 呢」*。每一次的回答都是追蹤器屬於設定階段的答案，而非 skill 的屬性。
+不用。GitHub、GitLab 以及 `.scratch/` 底下的本機 markdown 都以現成範本提供，其他任何東西則透過「其他」路徑運作。這是最常被重複詢問的問題，大致的說法像是：*"hard locked to github"*、*"can I use GitLab / Jira"*、*"what about Azure DevOps"*。答案始終相同：由設定來選擇追蹤器，而不是由技能。
 
-**更新 skills 後我需要重新執行它嗎？**
+**更新技能之後需要重新執行嗎？**
 
-在 v1.1 之後被直接問到時，Matt 回答說需要。該 skill 本身的結尾訊息則較為緩和：它告訴你只有在切換追蹤器或重新開始時才需要重新執行。兩者都有其道理，差距的原因也很真實：種子範本在版本之間會發生變化，因此由舊版本撰寫的 `docs/agents/issue-tracker.md` 可能會與現在讀取它的 skills 脫節。如果下游 skill 開始做出與文件描述不同的行為，重新執行是代價極低的修復方式。
+v1.1 之後的直接答案是需要。技能本身的結尾訊息則較為寬鬆，它告訴你只有在切換追蹤器或重新開始時才需重新執行。兩種說法都站得住腳。種子範本會隨版本變動，所以來自舊版的 `docs/agents/issue-tracker.md`，可能與現在讀取它的技能不一致。如果下游技能的行為與文件所描述的不同，請重新執行設定。成本很低。
 
-**它寫入到了 `CLAUDE.md`，但我使用的是 Codex。**
+**它寫入了 `CLAUDE.md`，但我用的是 Codex。**
 
-已知缺口，仍未解決。檔案選取規則是「如果 `CLAUDE.md` 存在則編輯它，否則編輯 `AGENTS.md`」：它檢查的是哪個檔案存在，而不是當前正在執行哪個 [harness](https://www.aihero.dev/ai-coding-dictionary/harness)。留有 Claude Code 遺留之 `CLAUDE.md` 的儲存庫，會將其 `## Agent skills` 區塊寫入 Codex 永遠不會讀取的地方。目前有兩種流通的因應措施：手動將該區塊移至 `AGENTS.md`，或者保持 `AGENTS.md` 為標準並讓 `CLAUDE.md` 成為指向它的一行指標。如果兩個檔案都不存在，該 skill 會詢問你要建立哪一個，而不是自行挑選，這讓原本期望它直接決定的使用者感到困惑。
+這是已知的缺口，且仍未解決。檔案選擇規則是「若 `CLAUDE.md` 存在就編輯它，否則編輯 `AGENTS.md`」。它檢查的是哪個檔案存在，而不是正在執行的是哪個[執行框架（harness）](https://www.aihero.dev/ai-coding-dictionary/harness)。在一個留有 Claude Code 遺留 `CLAUDE.md` 的儲存庫中，此技能會將它的 `## Agent skills` 區塊寫入 Codex 永遠不會讀取的檔案。使用者有兩種變通方法：手動將該區塊移到 `AGENTS.md`，或以 `AGENTS.md` 為主，並讓 `CLAUDE.md` 成為指向它的單行指標。如果兩個檔案都不存在，技能會詢問你要建立哪一個，而不是自行挑選。這讓期望它自行決定的人感到困惑。
 
-**它沒有建立我的 triage 標籤。**
+**它沒有建立我的分流標籤。**
 
-它本就不會。`docs/agents/triage-labels.md` 是一個*對應表 (mapping)*：它告訴 `/triage` 你的追蹤器中的哪些字串對應至五個標準角色。它不會執行 `gh label create`。在全新的 GitHub 儲存庫上，這些標籤確實還不存在，這已被不只一次回報為 bug。兩個後續重點：
+確實不會。`docs/agents/triage-labels.md` 是一份*對應*：它告訴 `/triage` 你的追蹤器中哪些字串對應到五個標準角色。它不會執行 `gh label create`。在全新的 GitHub 儲存庫上，這些標籤尚不存在，使用者已不只一次將此回報為錯誤。有兩點後果：
 
-- 如果你的追蹤器已經使用標準名稱，該對應表就是恆等表，沒有任何東西需要設定。這是預期的常見情況，而非遺漏的步驟。
-- [wayfinder](https://aihero.dev/skills-wayfinder) 的 `wayfinder:map` 和 `wayfinder:<type>` 標籤也不會在此建立，而且 `gh issue create --label <missing>` 會直接失敗而非建立該標籤。在 GitHub 儲存庫上首次執行 wayfinder 之前，請手動建立它們。
+- 如果你的追蹤器已經使用標準名稱，對應就是一張恆等表，沒有什麼需要設定的。這是預期中的常見情況，而不是遺漏的步驟。
+- 此技能也不會建立 [wayfinder](https://aihero.dev/skills-wayfinder) 的 `wayfinder:map` 與 `wayfinder:<type>` 標籤，而且 `gh issue create --label <missing>` 會失敗，而不是建立標籤。在 GitHub 儲存庫上第一次執行 wayfinder 之前，請手動建立它們。
 
-**我可以在這裡設定其他 skill 的行為嗎（[grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) 步調、提問格式、語氣）？**
+**我可以在這裡設定其他技能的行為（[拷問（grilling）](https://www.aihero.dev/ai-coding-dictionary/grilling)的節奏、問題格式、語氣）嗎？**
 
-不行。它只設定三件事：追蹤器、標籤、文件配置。曾有直接請求希望將其作為個別使用者偏好的存放處，而既定的回答是 skills 保持有主見：*「設定即死亡（Config is death）。」*偏好設定屬於你的 `CLAUDE.md` 中的純文字指示，所有 skill 本身都會讀取它。
+不行。它只設定三件事：追蹤器、標籤、文件配置。使用者曾要求讓它成為存放個人偏好的地方。答案是技能保持有主見的設計，不接受個人設定。偏好應以一般指示的形式寫在你的 `CLAUDE.md` 中，每個技能本來就會讀取它。
 
-**我可以將設定保存在 `~/.claude` 中，而不是 commit 到每個儲存庫嗎？**
+**我可以把設定放在 `~/.claude`，而不是提交到每個儲存庫嗎？**
 
-目前不行。有一位跨多個儲存庫執行 skills 的使用者曾對此提出過明確請求，目前不存在使用者層級的模式。每個儲存庫都承載自己的 `docs/agents/`。
+目前不行。一位在許多儲存庫中使用這些技能的使用者提出了這項需求，仍未解決，但目前不存在使用者層級的模式。每個儲存庫都帶有自己的 `docs/agents/`。
 
-**擁有一個用來設定其他 skill 的 skill 不是很奇怪嗎？**
+**有一個用來設定其他技能的技能，不覺得奇怪嗎？**
 
-有一則長期存在的抱怨持肯定態度，字句如下：*「有一個用來設定其他 skill 的 skill 感覺不太對勁：這意味著 LLM 正在設定它自己的 skills。」*這種取捨是真實且被承認的：取代設定步驟的替代方案是將追蹤器指示複製到每個接觸 issue 的 skill 中。其輸出是可檢查、可編輯的 Markdown，這正是緩解措施：你可以閱讀它寫入的每個檔案並手動更改，而日常的微調正是如此，不需要再次執行。
+一項長期存在的抱怨認為奇怪，原話是：*"having a skill to set up the other skill does not feel right to me: that means the LLM is configuring its own skills."* 這個取捨是真實的。如果沒有設定步驟，每個涉及議題的技能都需要自己一份追蹤器指示的副本。輸出是你可以閱讀與編輯的 markdown，這限制了風險。你可以閱讀它寫入的每個檔案，並手動修改。日常的變更請這樣做，而不是再執行一次。
 
-## 若運作正常，會符合以下情況
+## 運作正常的跡象
 
-- `docs/agents/issue-tracker.md` 與 `docs/agents/domain.md` 存在，若安裝了 `triage` 則還包括 `triage-labels.md`。
-- 一個 `## Agent skills` 小節出現在你的 harness 實際讀取的指示檔案中，並帶有一行摘要指向每個檔案。
-- 它提議的追蹤器與你實際使用的遠端相符，且標籤字串與你的追蹤器中實際存在的標籤相符。
-- 隨後，`/to-tickets` 發布時不會詢問你 issue 存放在何處，且 `/triage` 會套用標籤而非憑空捏造標籤。
-- Skill 檔案本身沒有任何變更。如果 setup 編輯了 `SKILL.md`，代表某些地方出錯了。
+- `docs/agents/issue-tracker.md` 與 `docs/agents/domain.md` 存在，若已安裝 `triage` 則另有 `triage-labels.md`。
+- 在你的執行框架所讀取的指示檔案中出現 `## Agent skills` 段落，並附有指向各個檔案的單行摘要。
+- 它提出的追蹤器與你使用的遠端相符，且標籤字串與你的追蹤器中實際存在的標籤相符。
+- 之後，`/to-tickets` 發佈時不會詢問你議題該放哪裡，而 `/triage` 會套用標籤而不是自行發明。
+- 技能檔案本身沒有任何變更。如果設定編輯了某個 `SKILL.md`，就是哪裡出了問題。
 
-## 它的定位
+## 在流程中的位置
 
-`setup-matt-pocock-skills` 是工程流程的**單次執行設定 (run-once setup)**，是其他所有工具假設存在的前提條件，而非鏈條中的某一步驟。它的鄰居是它的讀者群：套用此處寫入之標籤詞彙的 [triage](https://aihero.dev/skills-triage)；發布至此處所指定追蹤器的 [to-spec](https://aihero.dev/skills-to-spec) 與 [to-tickets](https://aihero.dev/skills-to-tickets)；以及讀取同一追蹤器檔案中「Wayfinding operations」小節以了解地圖與子 [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket) 如何儲存的 [wayfinder](https://aihero.dev/skills-wayfinder)。它記錄的領域文件配置是 [domain-modeling](https://aihero.dev/skills-domain-modeling) 隨後填入的內容：它會在術語或決策實際被解決時延遲建立 `GLOSSARY.md` 和 ADR，因此設定後儲存庫為空是預期的狀態。至於接下來該使用哪個 skill，[ask-matt](https://aihero.dev/skills-ask-matt) 會在整個集合中進行路由。
+`setup-matt-pocock-skills` 是工程流程的**一次性設定**，是其他一切所假設的前提條件，而不是流程鏈中的一個步驟。它的鄰近技能就是它的讀取者：[triage](https://aihero.dev/skills-triage)，套用此處寫入的標籤詞彙；[to-spec](https://aihero.dev/skills-to-spec) 與 [to-tickets](https://aihero.dev/skills-to-tickets)，發佈到此處指定的追蹤器；以及 [wayfinder](https://aihero.dev/skills-wayfinder)，它讀取同一份追蹤器檔案的「Wayfinding operations」段落，以了解如何儲存地圖與子[工單（ticket）](https://www.aihero.dev/ai-coding-dictionary/ticket)。[domain-modeling](https://aihero.dev/skills-domain-modeling) 稍後會填入設定所記錄的領域文件配置。它只有在你解決某個詞彙或決定時，才會建立 `GLOSSARY.md` 與 ADR，所以設定之後儲存庫沒有領域文件是正常的。至於下一步該使用哪個技能，[ask-matt](https://aihero.dev/skills-ask-matt) 會為整套技能指路。

@@ -1,5 +1,5 @@
 interface:
   display_name: "Grill with Docs"
-  short_description: "Grill a design and write its docs"
+  short_description: "拷問設計並撰寫其文件"
 policy:
   allow_implicit_invocation: false

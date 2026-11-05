@@ -1,5 +1,5 @@
 interface:
   display_name: "Triage"
-  short_description: "Move issues through triage roles"
+  short_description: "讓議題依分流角色流轉"
 policy:
   allow_implicit_invocation: false

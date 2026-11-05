@@ -1,5 +1,5 @@
 interface:
   display_name: "Implement Spec"
-  short_description: "Implement the result of /to-spec and /to-tickets in code."
+  short_description: "以程式碼實作 /to-spec 與 /to-tickets 的成果。"
 policy:
   allow_implicit_invocation: false

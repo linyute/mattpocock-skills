@@ -1,82 +1,82 @@
 ## 功能說明
 
-`grill-with-docs` 針對計畫或設計對你進行訪談盤問，直到你與 [agent](https://www.aihero.dev/ai-coding-dictionary/agent) 達成共同理解，並在此過程中將詞彙與關鍵決策寫入你的儲存庫。它與 [grill-me](https://aihero.dev/skills-grill-me) 執行的訪談相同（一輪提問，隨後等待，接著下一輪），只不過是針對程式碼庫進行。
+`grill-with-docs` 會就某個計畫或設計對你進行訪談，直到你與[代理程式](https://www.aihero.dev/ai-coding-dictionary/agent)對它有共同的理解，並在過程中將詞彙與困難的決策寫入你的儲存庫。它與 [grill-me](https://aihero.dev/skills-grill-me) 執行的是同一種訪談（一輪問題，然後等待，再下一輪），只是對準的是程式碼庫。
 
-它是**[具狀態性（stateful）](https://www.aihero.dev/ai-coding-dictionary/stateful)**的。所有其他盤問技能都會將 [session](https://www.aihero.dev/ai-coding-dictionary/session) 留在你的腦海中；而本技能則會在磁碟上留下檔案。一個術語敲定後，在敲定的當下就會寫入 `GLOSSARY.md`，而不是在最後一口氣批次處理。一個決策通過了三道關卡，就會作為 ADR 落地。這就是兩者的全部差別，也是多數人使用本技能遇到問題的根源：產物是真實儲存庫中的真實檔案，因此在你預期它們存在時可能會缺席，且當有多人同時寫入時可能會產生偏差。
+它是**[有狀態的](https://www.aihero.dev/ai-coding-dictionary/stateful)**。其他每個拷問技能都把[工作階段](https://www.aihero.dev/ai-coding-dictionary/session)留在你的腦中；這個技能則把檔案留在磁碟上。當某個術語確定時，技能會立即將它寫入 `GLOSSARY.md`，而不是在最後批次寫入。當某項決策通過三道關卡時，技能會將它寫成 ADR。這就是全部的差異，也是人們使用此技能時大部分麻煩的成因。成品是真實儲存庫中的真實檔案，所以它們可能在你預期時缺失，而且在多人撰寫時可能會偏離。
 
 ## 何時使用
 
-你可以透過輸入 `/grill-with-docs` 來呼叫它；agent 不會主動使用它。
+輸入 `/grill-with-docs` 來呼叫，代理程式不會自行啟用它。
 
-在儲存庫中準備開始變更、計畫仍不明確且事物的用詞尚未敲定時使用它。它是單一 session 的工具。你該選用哪種盤問技能取決於眼前的情況：
+在儲存庫中開始一項變更時使用，此時計畫仍然模糊，而且該事物的用詞尚未確定。它是單一工作階段的工具。你需要哪個拷問技能，取決於你面前的狀況：
 
-| 眼前的情況 | 建議使用的技能 |
+| 你擁有的 | 該使用 |
 | --- | --- |
-| 你根本沒有在任何工作目錄中進行作業 | [grill-me](https://aihero.dev/skills-grill-me) |
-| 有儲存庫，且可以在單一 session 內敲定的變更 | `grill-with-docs` |
-| 工作量龐大到單一 session 無法涵蓋（全新專案建構、大型功能） | [wayfinder](https://aihero.dev/skills-wayfinder) |
-| 完全沒有領域文件的儲存庫，且心目中沒有特定功能 | `grill-with-docs`，針對儲存庫本身而非特定變更 |
-| 決策因卡在別人的知識盲區中而受阻 | [to-questionnaire](https://aihero.dev/skills-to-questionnaire) |
+| 你根本不是在工作目錄中作業 | [grill-me](https://aihero.dev/skills-grill-me) |
+| 一個儲存庫，以及一項能在一個工作階段內敲定的變更 | `grill-with-docs` |
+| 大到無法在一個工作階段中容納的工作（全新建構、大型功能） | [wayfinder](https://aihero.dev/skills-wayfinder) |
+| 完全沒有領域文件的儲存庫，且沒有特定想做的功能 | `grill-with-docs`，對準儲存庫而不是某項變更 |
+| 決策被卡在別人腦中的知識上 | [to-questionnaire](https://aihero.dev/skills-to-questionnaire) |
 
-與 wayfinder 的分界在於 session 數量：`/grill-with-docs` 用於單一 session 的規劃，`/wayfinder` 用於多 session 的規劃。
+與 wayfinder 的分界歸結於工作階段數量：單一工作階段的規劃用 `/grill-with-docs`，多工作階段的規劃用 `/wayfinder`。
 
 ## 先決條件
 
-該技能會寫入你的儲存庫，因此你需要處於允許安全寫入的環境。敲定的術語會寫入根目錄的 `GLOSSARY.md` 詞彙表，若根目錄有 `GLOSSARY-MAP.md` 標記為多 context 儲存庫，則寫入相關 context 的 `GLOSSARY.md`。決策會寫入 `docs/adr/`。兩者皆以延遲載入方式建立；在第一個術語或決策明確成形之前不會有任何檔案存在，因此事前無需搭建任何鷹架。
+此技能會寫入你的儲存庫，所以你需要處於可以安全寫入的位置。已確定的術語會寫到根目錄的 `GLOSSARY.md` 詞彙表，或者，如果根目錄的 `GLOSSARY-MAP.md` 將儲存庫標示為多上下文，則寫到相關上下文的 `GLOSSARY.md`。決策寫到 `docs/adr/`。技能只在需要時才建立這兩者。在第一個術語或決策確定之前什麼都不存在，所以你不必事先設定任何東西。
 
-它還需要另外兩項技能存在，因為它自有的 `SKILL.md` 僅有委派給它們的一行指令：[grilling](https://aihero.dev/skills-grilling) 提供訪談機制，[domain-modeling](https://aihero.dev/skills-domain-modeling) 提供寫入機制。單獨安裝 `grill-with-docs` 會得到一個無法運作的技能。
+它也需要另外兩個技能存在，因為它自己的 `SKILL.md` 只有一行，委派給它們。[grilling](https://aihero.dev/skills-grilling) 提供訪談，[domain-modeling](https://aihero.dev/skills-domain-modeling) 提供寫入。只安裝 `grill-with-docs` 會得到一個無法運作的技能。
 
-## 書面記錄追蹤
+## 文件軌跡
 
-一次 session 會產出三樣事物，且它們的地位並不均等。
+一個工作階段會產出三樣東西，而它們並不對等。
 
-| 敲定的內容 | 存放位置 |
+| 已解決的事項 | 最終去向 |
 | --- | --- |
-| 術語：專案為某事物制定的專屬字詞 | `GLOSSARY.md`，行內即時寫入，在敲定的那一刻 |
-| 難以逆轉、缺乏背景時令人意外、且具實質權衡取捨的決策 | 位於 `docs/adr/` 下的 ADR |
-| 你決定的其餘一切事項 | 對話中，除此無他 |
+| 術語：專案對某事物自己的用詞 | `GLOSSARY.md`，內嵌，在它確定的當下 |
+| 難以逆轉、脫離上下文會令人意外、且是真正取捨的決策 | `docs/adr/` 之下的 ADR |
+| 你決定的其他所有事項 | 對話，別無他處 |
 
-第三行正是常讓人意想不到的地方。`GLOSSARY.md` 是一份詞彙表，且刻意維持其純粹性：沒有實作細節、沒有 [spec](https://www.aihero.dev/ai-coding-dictionary/spec)、沒有草稿筆記。ADRs 同時受限於全部三項條件，因此多數決策都不符合資格，大多數 session 也不會產生任何 ADR。一個產出更銳利詞彙表且零 ADR 的 session 是符合設計預期的，但這代表你們達成一致的大部分內容僅存在於達成一致時的 [context window](https://www.aihero.dev/ai-coding-dictionary/context-window) 中。請將該對話交由 [to-spec](https://aihero.dev/skills-to-spec) 處理，而不要直接執行 [clear](https://www.aihero.dev/ai-coding-dictionary/clearing)。
+第三列是最容易讓人措手不及的一列。`GLOSSARY.md` 只是詞彙表。它不包含實作細節、不包含[規格](https://www.aihero.dev/ai-coding-dictionary/spec)，也不包含草稿筆記。ADR 需要同時滿足三個條件，所以大多數決策不符資格，大多數工作階段不會產出任何 ADR。一個產出更清晰的詞彙表而零 ADR 的工作階段，是照設計在運作，但這代表你們所同意的大部分內容，只存在於你們達成共識的那個[上下文視窗](https://www.aihero.dev/ai-coding-dictionary/context-window)中。請將同一段對話交給 [to-spec](https://aihero.dev/skills-to-spec)，而不是[清除](https://www.aihero.dev/ai-coding-dictionary/clearing)它。
 
-詞彙表才是重點所在。領域語言是此技能真正建構的核心：專案自有的字詞，經一次敲定後，你、agent 與你的同事就不必再付出成本反覆推導。值得一提的是，並非所有人都認同這能換來 agent 效能的提升：最強烈的公開質疑認為，某個術語與其純英文展開說明在[模型](https://www.aihero.dev/ai-coding-dictionary/model)中獲得的結果完全相同，該詞彙真正壓縮的是具備共識的人類之間的溝通。這種觀點依然肯定詞彙表的價值，只是將價值的重心轉移了。
+詞彙表是主要的產出。此技能建立的是領域語言：專案自己的用詞，一次達成共識，讓你、代理程式與你的同事不必再重新釐清。並非每個人都同意這能提升代理程式的表現。最強烈的反對意見是，術語與其白話展開，會從[模型](https://www.aihero.dev/ai-coding-dictionary/model)得到相同的結果，而詞彙主要是縮短共用它的人類之間的溝通。依這個觀點，詞彙表仍然有價值，但價值歸於人類。
 
 ## 常見問題
 
-**我應該使用本技能還是 `/wayfinder`？**
-範圍決定一切。任何可在單一 session 內敲定的事項皆可使用本技能；當工作量過大而無法在單一 session 內涵蓋時，請使用 [wayfinder](https://aihero.dev/skills-wayfinder)，它會先將工作繪製為決策 [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) 地圖。Wayfinder 速度較慢且更緊密，在範圍明確的功能上調用它是常見的錯誤。它不會取代本技能：它可以針對地圖中合適的部分切換進入盤問 session。
+**我該用這個還是 `/wayfinder`？**
+由範圍決定。任何能在一個工作階段內敲定的事項就用這個；當工作大到無法在一個工作階段中容納時，使用 [wayfinder](https://aihero.dev/skills-wayfinder)，它會先將工作繪製成決策[票券](https://www.aihero.dev/ai-coding-dictionary/ticket)的地圖。Wayfinder 更慢也更繁重，對範圍明確的功能使用它是常見的錯誤。它不會取代這個技能，而且它可以針對地圖中適合的部分啟動拷問工作階段。
 
-**它執行了，但沒有出現 `GLOSSARY.md` 也沒有 ADRs。**
-有兩個已知原因。平凡的原因：沒有內容符合資格。ADR 需要滿足全部三道門檻，而針對沒有新詞彙的變更所進行的 session 確實沒有內容可寫。真正的錯誤：當該技能在另一個編排層（規格驅動開發包裝器、多 agent 架構、將其作為他人管線步驟呼叫的規則）內部執行時，回報指出寫入檔案的部分會靜默失效，而訪談卻仍繼續進行。此問題已被登記且尚未修復。若你處於此類設定中，在信任 session 的產出之前，請先檢查工作目錄。
+**它執行了，但沒有出現 `GLOSSARY.md` 也沒有 ADR。**
+有兩個已知原因。第一，沒有任何事項符合資格。ADR 需要通過三道關卡，而一個沒有新詞彙的變更工作階段，沒有東西可寫。第二是真實的錯誤。當技能在另一層編排之內執行時（規格驅動開發的包裝層、多代理程式框架、將它當成他人管線中某個步驟來呼叫的規則），使用者回報檔案寫入的那一半會無聲地不發生，而訪談仍然會進行。此錯誤已回報但尚未修正。如果你處於那種設定中，在信任工作階段的輸出之前，請先檢查工作目錄。
 
-**它一口氣問了所有問題，沒有給出建議，也從未提及 `GLOSSARY.md`。**
-這是該技能未能成功載入其兩個相依技能所致。因為 `SKILL.md` 是單行的委派指示，未能取得 [grilling](https://aihero.dev/skills-grilling) 與 [domain-modeling](https://aihero.dev/skills-domain-modeling) 的 agent 會猜測盤問的含義，導致你收到未經區分的整批問題傾倒。部分載入則是更令人困惑的情況：`grilling` 載入了，`domain-modeling` 卻沒有，你獲得了一場良好的訪談卻完全沒有書面記錄追蹤。這與模型及[投入程度（effort）](https://www.aihero.dev/ai-coding-dictionary/effort)層級有關，且是此技能回報最多的問題。若你有所懷疑，請直接詢問 agent 載入了哪些技能。
+**它一次問完所有問題，沒有任何建議，也從未提到 `GLOSSARY.md`。**
+那是技能沒能載入它的兩個相依項目。因為 `SKILL.md` 是一行委派，沒有載入 [grilling](https://aihero.dev/skills-grilling) 與 [domain-modeling](https://aihero.dev/skills-domain-modeling) 的代理程式，會去猜測拷問是什麼意思，於是你會得到一次拋出的所有問題，毫無結構。部分載入更令人困惑。`grilling` 載入了，`domain-modeling` 沒有，你就會得到一場很好的訪談，卻沒有文件軌跡。發生的頻率取決於模型與[強度](https://www.aihero.dev/ai-coding-dictionary/effort)等級，這是此技能最常被回報的問題。如果你懷疑是這樣，直接問代理程式它載入了哪些技能。
 
-**我其他的決策都去哪了？**
-僅留在對話中。這是該技能最實質的未解決抱怨：詞彙表不是 spec，多數回答都爭取不到 ADR，且沒有任何總帳能將每個敲定的答案一路串聯至規格、票券與測試。精確的回答（順序保證、負向需求、數值預設值）在下游被弱化為鬆散的文字，結果看似完整卻遺漏了你實際敲定的內容。目前可用的緩解措施是保留該 session 並直接將其提供給 [to-spec](https://aihero.dev/skills-to-spec)，並且對照你自己的回答重新閱讀 spec，而非直接假定它已捕獲了這些內容。
+**我其他所有的決策去哪了？**
+只留在對話中。這是對此技能最嚴重的未解決抱怨。詞彙表不是規格，大多數答案不夠格成為 ADR，而且沒有任何記錄將每個已解決的答案連結到規格、票券與測試。後續的步驟會把精確的答案（順序保證、否定式需求、數值預設值）弱化成較弱的文字，結果可能看起來完整，卻缺少你所決定的東西。目前請保留該工作階段，並直接送給 [to-spec](https://aihero.dev/skills-to-spec)。然後對照你自己的答案重新閱讀規格，而不是假設它已涵蓋這些答案。
 
-**我可以將它指向完全沒有文件的既有儲存庫嗎？**
-可以。對於完全沒有 ADR、沒有領域語言且沒有設計原則的程式碼庫來說，這是合適的技能：呼叫它並說「help me document my repo（協助我記錄我的儲存庫）」。社群模式是將其與 [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) 搭配使用，以建立或修復 `GLOSSARY.md`。請做好引導它的準備：它會閱讀程式碼並針對所發現的內容向你提問，而你才是決定程式碼庫中既有用詞何者正確的人。
+**我可以把它指向完全沒有文件的既有儲存庫嗎？**
+可以。對於沒有 ADR、沒有領域語言、也沒有設計原則的程式碼庫，這是正確的技能：呼叫它並說「help me document my repo」。使用者常將它與 [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) 搭配，用來建立或修復 `GLOSSARY.md`。預期需要引導它。它會讀取程式碼，並針對它發現的內容詢問你，而你決定程式碼庫中已有的詞彙哪些才是正確的。
 
-**當 session 結束時我該做什麼？**
-該技能的結尾訊息往往是開放式的，這是已知的未打磨處。在主要流程中，解答是在同一個對話中接續使用 [to-spec](https://aihero.dev/skills-to-spec)。若變更規模小到足以立即建構，則可直接轉向 [implement](https://aihero.dev/skills-implement)。
+**工作階段結束時我該怎麼做？**
+技能的結尾訊息往往是開放式的，這是已知的問題。在主要流程中，答案是在同一段對話中使用 [to-spec](https://aihero.dev/skills-to-spec)。如果變更小到可以立即建構，則改為直接進入 [implement](https://aihero.dev/skills-implement)。
 
-**為什麼要取這個名字？**
-沒有人對這個名稱感到滿意。目前有一項開放的提議建議將其重新命名為 `grill-domain-model`，這能更忠實地描述其行為。目前尚無進展。若未來確定重新命名，文件頁面將隨之移動且 URL 也會變更。
+**為什麼叫這個名字？**
+沒有人滿意這個名稱。有一項公開的建議是將它更名為 `grill-domain-model`，更準確地描述其行為。目前沒有任何進展。如果更名真的落實，文件頁面會隨之搬移，URL 也會改變。
 
-## 運作正常的指標
+## 運作良好的跡象
 
-- `GLOSSARY.md` 在 session *進行中*逐詞變更，而非在最後一口氣成批出現。
-- 詞彙表讀起來純粹是詞彙（具備嚴謹定義的專案專屬字詞），且不包含實作細節或類似規格的散文。
-- 程式碼庫能回答的問題會透過閱讀程式碼解答，而非向你提問。
-- 你收到的 ADR 很少或甚至沒有，且收到的都是若必須重新爭辯會讓你感到困擾的決策。
-- 它質疑你使用的某個字詞，因為既有的詞彙表對其定義有所不同。
+- `GLOSSARY.md` 在工作階段*期間*逐個術語地變動，而不是在最後一次性地出現。
+- 詞彙表讀起來是純粹的詞彙（你專案的用詞與嚴謹的定義），不含實作細節或類似規格的敘述。
+- 程式碼庫能回答的問題，是靠讀取程式碼庫來回答，而不是來問你。
+- 你得到很少或沒有 ADR，而得到的那些，是你不願意再爭論一次的決策。
+- 它會因為你現有的詞彙表對某個詞有不同的定義，而質疑你所使用的詞。
 
-## 適用位置
+## 定位
 
-`grill-with-docs` 是主要建構鏈條的開端：
+`grill-with-docs` 是主要建構鏈的起點：
 
 ```txt
 grill-with-docs → to-spec → to-tickets → implement → code-review → retro
 ```
 
-它位於任何規格書面化之前：它產生共同理解與敲定的詞彙，供 [to-spec](https://aihero.dev/skills-to-spec) 後續彙整而無需再次對你進行訪談。其相近的鄰居包括 [grill-me](https://aihero.dev/skills-grill-me)（沒有儲存庫且沒有檔案的相同訪談），以及 [domain-modeling](https://aihero.dev/skills-domain-modeling)（由其驅動的詞彙表與 ADR 規範）；兩者皆立足於 [grilling](https://aihero.dev/skills-grilling) 原語。在其上游，[wayfinder](https://aihero.dev/skills-wayfinder) 負責繪製單一 session 無法消化的龐大工作，並能將地圖的部分內容交回給它。當你不確定哪項技能或流程合適時，[ask-matt](https://aihero.dev/skills-ask-matt) 會為你進行路由。
+它排在任何東西被寫成規格之前。它產生共同的理解與確定的詞彙，之後 [to-spec](https://aihero.dev/skills-to-spec) 會據此綜合，而不必再次訪談你。它最近的鄰居是 [grill-me](https://aihero.dev/skills-grill-me)（相同的訪談，但沒有儲存庫也沒有檔案），以及 [domain-modeling](https://aihero.dev/skills-domain-modeling)（它所驅動的詞彙表與 ADR 紀律）；兩者都使用 [grilling](https://aihero.dev/skills-grilling) 基本元件來進行訪談。在它的上游，[wayfinder](https://aihero.dev/skills-wayfinder) 繪製對單一工作階段而言過大的工作，並能將地圖的部分交還給它。當你不確定哪個技能或流程合適時，[ask-matt](https://aihero.dev/skills-ask-matt) 會為你導引路線。

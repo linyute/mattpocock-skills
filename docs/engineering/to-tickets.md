@@ -1,94 +1,94 @@
-## 它的功能
+## 功能說明
 
-`to-tickets` 接收計畫、[規格 (spec)](https://www.aihero.dev/ai-coding-dictionary/spec) 或你當前所處的對話，並將其拆分為 issue 追蹤器上的一組 **[ticket](https://www.aihero.dev/ai-coding-dictionary/ticket)**。每個 ticket 都會宣告其**阻擋邊 (blocking edges)**：在它開始之前必須先完成的其他 ticket。
+`to-tickets` 接收一份計畫、一份[規格（spec）](https://www.aihero.dev/ai-coding-dictionary/spec)，或你目前所在的對話，並將其拆解成議題追蹤器上的一組**[工單（tickets）](https://www.aihero.dev/ai-coding-dictionary/ticket)**。每張工單都會宣告它的**阻擋邊（blocking edges）**：必須先完成才能開始這張工單的其他工單。
 
-每個 ticket 都是一顆**示蹤彈 (tracer bullet)**：貫穿變更的每一層（結構描述、API、UI、測試）之狹窄但完整的路徑，在交付的瞬間即可單獨展示。這項限制使其行為有別於顯而易見的切分工作方式（即一次切一層並在最後整合）。它還調整了每個 ticket 的大小以適應單一且全新的[上下文視窗 (context window)](https://www.aihero.dev/ai-coding-dictionary/context-window)，因為接手 ticket 的將是一個從未看過你的規格的 [session](https://www.aihero.dev/ai-coding-dictionary/session)。
+每張工單都是一個**曳光彈（tracer bullet）**：一條貫穿變更所有層級（結構描述、API、UI、測試）的狹窄但完整的路徑，一旦合併就能單獨展示。這正是此技能與顯而易見的拆分方式不同之處，後者是一次切一層，最後再整合。它也會把每張工單的大小調整到能放進單一全新的[脈絡視窗（context window）](https://www.aihero.dev/ai-coding-dictionary/context-window)，因為接手工單的[工作階段（session）](https://www.aihero.dev/ai-coding-dictionary/session)從未看過你的規格。
 
-## 何時使用它
+## 何時使用
 
-你透過輸入 `/to-tickets` 來呼叫它。[agent](https://www.aihero.dev/ai-coding-dictionary/agent) 不會自行使用它。
+輸入 `/to-tickets` 即可呼叫。[代理程式（agent）](https://www.aihero.dev/ai-coding-dictionary/agent)不會自行使用它。
 
-| 你的狀態 | 該執行什麼 |
+| 你的處境 | 該執行什麼 |
 | --- | --- |
-| 你有規格 issue 且建構跨越多個 session | `/to-tickets`，或 `/to-tickets #<spec_issue>` |
-| 計畫僅存在於對話中，從未成文 | `/to-tickets` 直接讀取討論串，無需規格 |
-| 整個變更適合放入單一上下文視窗 | [implement](https://aihero.dev/skills-implement)，跳過 ticket |
-| 尚未做出任何決定 | [grill-with-docs](https://aihero.dev/skills-grill-with-docs)，接著 [to-spec](https://aihero.dev/skills-to-spec) |
-| 一個 [wayfinder](https://aihero.dev/skills-wayfinder) 地圖已完成清除 | 先使用 [to-spec](https://aihero.dev/skills-to-spec) 以收斂地圖，接著 `/to-tickets` |
+| 你有一個規格議題，且建構需橫跨多個工作階段 | `/to-tickets`，或 `/to-tickets #<spec_issue>` |
+| 計畫只存在於對話中，從未寫成文件 | `/to-tickets` 直接讀取對話串，不需要規格 |
+| 整個變更能放進一個脈絡視窗 | [implement](https://aihero.dev/skills-implement)，跳過工單 |
+| 什麼都還沒決定 | [grill-with-docs](https://aihero.dev/skills-grill-with-docs)，然後 [to-spec](https://aihero.dev/skills-to-spec) |
+| 一張 [wayfinder](https://aihero.dev/skills-wayfinder) 地圖已清空 | 先用 [to-spec](https://aihero.dev/skills-to-spec) 收合地圖，再 `/to-tickets` |
 
-由 `to-tickets` 產生的 ticket 本質上就是 agent 就緒的。不要對它們執行 [triage](https://aihero.dev/skills-triage)。Triage 是用於處理來自其他人的工作。
+`to-tickets` 產生的工單依其建構方式就已可交給代理程式。不要對它們執行 [triage](https://aihero.dev/skills-triage)。Triage 是用於他人傳入的工作。
 
 ## 先決條件
 
-`to-tickets` 會發布至追蹤器，因此 [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) 必須先為此儲存庫設定好追蹤器以及 triage 標籤詞彙。兩種方式皆可運作：像 GitHub 或 Linear 這樣的真實追蹤器，或是 `.scratch/` 下的本地 Markdown 檔案，開箱即支援。
+`to-tickets` 會發佈到追蹤器，因此 [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) 必須已為此儲存庫設定好追蹤器，以及分流標籤詞彙。兩種都可以：像 GitHub 或 Linear 這樣的真實追蹤器，或是 `.scratch/` 下的本地 markdown 檔案（不需要額外設定）。
 
-## 示蹤彈，而非層級
+## 曳光彈，而非分層
 
-**水平 (horizontal)** 切片交付變更的單一層。在每一層都交付之前沒有任何東西可以運作，而且每個 ticket 的驗收條件都必須涉及另一個 ticket 所擁有的工作。**垂直 (vertical)** 切片（示蹤彈）則是一次交付貫穿所有層的一條狹窄路徑，因此它可以單獨被驗證，並擁有它所評估的一切。
+**水平（horizontal）**切片只交付變更的一層。在每一層都合併之前什麼都無法運作，而且每張工單的驗收條件都必須觸及由另一張工單負責的工作。**垂直（vertical）**切片（曳光彈）一次交付貫穿所有層級的一條薄路徑，因此可獨立驗證，並擁有它所評分的一切。
 
-這是人們最常違反的規則，其後果有詳盡的記錄。有一個團隊執行了一個按層級切片（語料庫、生產者、聚合器、選擇器）的 26 個 ticket 堆疊，每個關閉的 ticket 大約需要二十次 agent 執行，其中約四分之三是返工。他們自己的檢討報告將每類失敗都追溯至水平切片，而非實作本身。
+這是人們最常違反的規則。有一個團隊執行了一疊依層級切分（語料、生產者、聚合器、選擇器）的 26 張工單，結果每關閉一張工單大約要執行二十次代理程式，其中約四分之三是重工。他們自己的事後檢討把每一類失敗都追溯到水平切分，而不是實作本身。
 
-在發布任何內容之前會發生兩件事。`to-tickets` 會尋找預先重構（prefactoring，即「先讓變更變容易，再進行容易的變更」原則）並優先安排這項工作。接著它以編號清單呈現拆分結果並對你進行提問確認：粒度是否合適、阻擋邊是否真實、是否應該合併或拆分任何項目。在獲得你的核准之前，沒有任何內容會傳遞至追蹤器，而該提問確認正是提出反對意見的地方。
+在發佈任何內容之前會發生兩件事。`to-tickets` 會尋找前置重構（prefactoring，即「先讓變更變容易，再做容易的變更」原則），並將該工作排在最前面。然後它以編號清單呈現拆解結果，並就此向你提問：粒度是否恰當、阻擋邊是否真實、是否有任何應合併或拆分之處。在你核准之前，沒有任何內容會進入追蹤器，而那個提問環節正是你提出異議的地方。
 
 ## 阻擋邊
 
-阻擋邊是該產出物的重點。根據追蹤器的不同，它們有兩種呈現方式：
+邊才是此產出物的重點。依追蹤器不同，它們以兩種方式運作：
 
-| 追蹤器 | 阻擋邊所在處 | 你如何處理它們 |
+| 追蹤器 | 邊存放的位置 | 你如何處理 |
 | --- | --- | --- |
-| 本地 Markdown | `.scratch/<feature>/issues/<NN>-<slug>.md` 下每個 ticket 一個檔案中的文字，依阻擋者優先編號 | 由上至下，手動處理 |
-| 真實追蹤器 (GitHub, Linear) | 原生阻擋連結，或在追蹤器具備的地方使用子 issue | 阻擋者已完成的任何 ticket 都位於**前沿 (frontier)**，可以被領取 |
+| 本地 markdown | 每張工單一個檔案內的文字，位於 `.scratch/<feature>/issues/<NN>-<slug>.md`，依阻擋者優先編號 | 由上而下，手動處理 |
+| 真實追蹤器（GitHub、Linear） | 原生阻擋連結，或追蹤器支援時的子議題 | 任何阻擋者皆已完成的工單都位於**前線（frontier）**，可以被領取 |
 
-無論何種方式，邊都存在於 ticket 中。媒介僅決定是否有任何東西可以平行對其採取行動。`to-tickets` 負責產生產出物；執行它（一次一個 session，或是一組 fleet）是你的工作，而非該 skill 的工作。
+無論哪種方式，邊都存在於工單中。追蹤器只決定是否有任何東西能平行地依據它們行動。`to-tickets` 產生產出物；執行它（一次一個工作階段，或一整群）是你的工作，不是此技能的工作。
 
-## 廣泛重構的例外
+## 大範圍重構的例外
 
-有一種形狀打破了示蹤彈規則。**廣泛重構 (wide refactor)** 是一項單一的機械性變更（重新命名欄位、重新指定共用符號的型別），其**爆炸半徑 (blast radius)** 散布至整個程式碼庫，因此一次編輯就會損壞數千個呼叫點，沒有任何垂直切片能以綠燈狀態交付。
+有一種形態會打破曳光彈規則。**大範圍重構（wide refactor）**是單一機械式變更（重新命名欄位、為共用符號重新指定型別），其**影響範圍（blast radius）**涵蓋整個程式碼庫。一次編輯就會弄壞數千個呼叫位置，因此沒有任何垂直切片能在綠燈狀態下合併。
 
-`to-tickets` 將其依序排定為**展開–收縮 (expand–contract)**：
+`to-tickets` 改以**擴張—收縮（expand–contract）**方式排序：
 
-- **展開 (Expand)**：在舊形式旁新增新形式，因此不會破壞任何內容。
-- **遷移 (Migrate)**：按爆炸半徑劃分大小的批次（按套件、按目錄）轉移呼叫點，每批次一個 ticket，每個批次都由展開步驟阻擋。由於舊形式依然存在，CI 保持綠燈。
-- **收縮 (Contract)**：一旦沒有呼叫端殘留，便在由每個遷移批次阻擋的 ticket 中刪除舊形式。
+- **擴張（Expand）**：在舊形式旁新增新形式，讓一切都不會壞。
+- **遷移（Migrate）**：依影響範圍（每個套件、每個目錄）分批移動呼叫位置，每批一張工單，每張都被擴張工單阻擋。CI 保持綠燈，因為舊形式仍然存在。
+- **收縮（Contract）**：一旦不再有呼叫者，就刪除舊形式，該工單被每一個遷移批次阻擋。
 
-如果連批次都無法單獨保持綠燈，它們會共享一個整合分支，並全部阻擋最終的整合與驗證 ticket。僅在該處承諾綠燈。
+若連批次本身也無法單獨維持綠燈，它們會共用一個整合分支，並全部阻擋最後一張整合並驗證工單。CI 只需要在該工單時是綠燈。
 
 ## 常見問題
 
-**它為一個三行的變更產生了十二個 ticket。**
-過度拆解是此 skill 回報最多的摩擦點，且在實踐者之間是一致的：[模型](https://www.aihero.dev/ai-coding-dictionary/model)預設傾向原子單元，並遺失了賦予它們意義的分組。提問確認步驟正是為此而存在：要求它合併，它就會合併。更深層的答案是 ticket 有一個底線：如果整個變更放得進一個上下文視窗，你根本不需要這個 skill。直接前往 [implement](https://aihero.dev/skills-implement)。
+**一個三行的變更，它產生了十二張工單。**
+過度拆解是此技能最常被回報的問題，許多使用者都遇到。[模型（model）](https://www.aihero.dev/ai-coding-dictionary/model)預設使用原子單位，並失去了能讓它們有意義的分組。提問環節就是修正此問題的地方。要求它合併工單，它就會合併。同時也有下限。如果整個變更能放進一個脈絡視窗，你根本不需要此技能。直接使用 [implement](https://aihero.dev/skills-implement)。
 
-**ticket 產出為每層一個：所有的結構描述在一個，所有的 API 在另一個。**
-這正是垂直切片規則旨在防止的失敗狀況，而該 skill 有時仍會產生這種結果。在提問確認步驟中為每個 ticket 問一個問題來捕捉它：完成這個之後我可以展示什麼？沒有答案的 ticket 就是水平切片。有些人出於這個原因在每個 ticket 中加入一行「展示路徑」，並回報這能促使模型走向垂直拆解。
+**工單變成一層一張：所有結構描述在一張，所有 API 在另一張。**
+這正是垂直切片規則所要對抗的失敗，而此技能有時仍會產生這種結果。在提問環節對每張工單問一個問題就能抓到：完成後我能展示什麼？答不出來的工單就是水平切片。有些人因此在每張工單加上一行「展示路徑（demo path）」，並回報這能讓模型傾向垂直切片。
 
-**在 GitHub 上，ticket 未被建立為規格 issue 的子 issue。**
-已知且未修復。在十幾次執行與多個模型中都有回報，[在 issue #554 中記錄最完整](https://github.com/mattpocock/skills/issues/554)，且在 Codex 上比在 Claude 上更嚴重。`gh` 自 v2.94 起已原生支援：`gh issue create --parent <n>`，以及事後的 `gh issue edit <parent> --add-sub-issue <n>`。在追蹤器範本偏好這些選項之前，在執行後自行串接父項連結是可靠的作法。
+**在 GitHub 上，工單沒有被建立為規格議題的子議題。**
+這在十幾次執行與多個模型中都被回報過，[最完整的是議題 #554](https://github.com/mattpocock/skills/issues/554)。已修正：`to-tickets` 現在會讓每張工單成為其來源議題的子議題，且 GitHub 追蹤器範本提供了指令（`gh issue create --parent <n>`，需要 `gh` 2.94+）。請重新執行 [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) 以更新較舊的 `docs/agents/issue-tracker.md`。
 
-**「Blocked by」被寫入 issue 內文，而不是真實的阻擋連結。**
-同類型的問題，[在 issue #513 中回報](https://github.com/mattpocock/skills/issues/513)，其中 agent 甚至斷言 GitHub 完全沒有原生阻擋關聯。它確實有：`gh issue create --blocked-by 12,15`。因為阻擋者先被發布，所以它們的編號在建立時總是可用的。內文文字旨在作為沒有原生邊之追蹤器的備用手段，而非預設選項。
+**「Blocked by」被寫進議題本文，而不是真正的阻擋連結。**
+這是同一類問題，[在議題 #513 中回報](https://github.com/mattpocock/skills/issues/513)，其中代理程式甚至聲稱 GitHub 根本沒有原生的阻擋關係。其實有：`gh issue create --blocked-by 12,15`。因為此技能會先發佈阻擋者，所以建立時它們的編號一定可用。本文文字應該是沒有原生邊的追蹤器的後備方案，而不是預設。當邊是原生的時，工單範本現在會省略 `## Blocked by`。
 
-**本地 ticket 去哪裡了？v1.1 說明提到了根目錄層級的 `tickets.md`。**
-確實提過，那是一個 bug：當平行 agent 寫入單一共用檔案時也會產生競爭條件。本地模式現在依相依性順序在 `.scratch/<feature-slug>/issues/<NN>-<slug>.md` 下為每個 ticket 寫入一個檔案，符合本地追蹤器範本已描述的配置。`NN` 前綴是真實的 ticket ID，因此可以使用 `/implement 03` 而無需重新輸入長標題。
+**本地工單放在哪裡？v1.1 的說明寫的是根層級的 `tickets.md`。**
+確實是那樣，而且那是個錯誤。單一共用檔案也會在平行代理程式寫入時造成競爭條件。本地模式現在為每張工單寫一個檔案，位於 `.scratch/<feature-slug>/issues/<NN>-<slug>.md`，依相依順序排列，符合本地追蹤器範本原本就描述的版面配置。`NN` 前綴是真正的工單 ID，所以 `/implement 03` 可以運作，而不必重新輸入很長的標題。
 
-**它在嘗試讀取我的規格時不斷被截斷。**
-非常龐大的規格可能會超出追蹤器 issue 乾淨提供的範圍，且沒有本地複本可供退回使用，因此 agent 隨後會消耗[工具呼叫 (tool calls)](https://www.aihero.dev/ai-coding-dictionary/tool-call) 重新擷取區塊且永遠無法抵達結尾。不要在 `/to-spec` 與 `/to-tickets` 之間進行[清除 (clear)](https://www.aihero.dev/ai-coding-dictionary/clearing) 或[壓縮 (compact)](https://www.aihero.dev/ai-coding-dictionary/compaction)。在同一個上下文視窗中執行它們，規格就完全不需要重新擷取。
+**它在嘗試讀取我的規格時一直被截斷。**
+非常大的規格可能超出追蹤器議題能乾淨回傳的量。由於沒有本地副本可以退而求其次，代理程式會花費[工具呼叫（tool calls）](https://www.aihero.dev/ai-coding-dictionary/tool-call)反覆擷取區塊，卻始終讀不到結尾。不要在 `/to-spec` 與 `/to-tickets` 之間[清除（clear）](https://www.aihero.dev/ai-coding-dictionary/clearing)或[壓縮（compact）](https://www.aihero.dev/ai-coding-dictionary/compaction)。在同一個脈絡視窗中執行兩者，代理程式就永遠不必把規格再取回來。
 
-**驗收條件沒有評估任何東西：有些在完成任何工作之前就通過了。**
-範本要求提供條件，卻沒有說明條件是否能失敗，因此會發生這種情況。三種常見情況反覆出現：在基礎 commit 上就已經為真的條件、只能由另一個 ticket 擁有的工作所滿足的條件，以及重述請求而非源自產出物的條件。垂直切片能防止大部分情況（交付先前不存在行為的切片在基礎 commit 上本質上是紅燈），但手動進行檢查是值得的。對於每個條件，指出能證明其為偽的觀察，並確認它在實作者開始的 commit 上會失敗。
+**驗收條件什麼也評不了：有些在任何工作完成之前就通過了。**
+範本要求寫出條件，卻沒說它們是否可能失敗，所以才會發生這種事。有三種形態反覆出現：在基準提交就已成立的條件、只有另一張工單的工作才能滿足的條件，以及只是重述請求而非由產出物推導而來的條件。垂直切分能預防大部分情況，因為交付新行為的切片依其構成，在基準提交時必然失敗。手動檢查仍然值得做。對每項條件，說出能證明它為假的觀察，並確認它在實作者起始的提交上確實失敗。
 
-**ticket 已發布。我該如何實際執行它們？**
-該 skill 在產出產物後便告停止，沒有自動調度模式。調度是手動的：檢視看板，計算沒有未完成阻擋者的 ticket 數量，並開啟相應數量的 agent session。每個全新上下文一個 ticket，在它們之間進行清除。請注意，[implement](https://aihero.dev/skills-implement) 在完成時無法可靠地在 GitHub 或本地 Markdown 中關閉或勾選 ticket，因此 ticket 的狀態由你來更新。
+**工單已發佈。我要怎麼實際執行它們？**
+此技能止於產出物，且沒有自動派送模式。派送是手動的：查看看板，數出沒有未結阻擋者的工單，然後開啟同樣數量的代理程式工作階段。給每張工單一個全新的脈絡，並在它們之間清除。[implement](https://aihero.dev/skills-implement) 在完成時，無論在 GitHub 或本地 markdown，都無法可靠地關閉或勾選工單，所以你要自己更新工單的狀態。
 
-## 若運作正常，會符合以下情況
+## 運作正常的跡象
 
-- 每個 ticket 對於「完成這個之後我可以展示什麼？」都有答案，且答案是行為，而非層級。
-- 在發布任何內容之前，清單會以帶有編號且每項都附有「Blocked by」行的形式回傳給你。
-- 最頂部的 ticket 沒有阻擋者，可以立即開始。
-- ticket 內文中沒有檔案路徑或行號，除了原型產出的程式碼片段。
-- 每個 ticket 讀起來都像是全新 session 在沒有你在場的情況下也能完成的內容。
-- 預先重構（若有找到）排在順序的最前面，而不是混入功能 ticket 中。
+- 每張工單都有「完成後我能展示什麼？」的答案，且答案是行為，而不是某一層。
+- 在發佈任何內容之前，清單以編號形式回到你手上，且每項都附有「Blocked by」一行。
+- 位於最上方的工單沒有阻擋者，可以立即開始。
+- 工單本文中沒有任何檔案路徑或行號，除非是原型所產生的程式碼片段。
+- 每張工單讀起來，都像是全新的工作階段在你不在場的情況下也能完成的東西。
+- 前置重構（若有找到）排在順序的最前面，而不是混在功能工單中。
 
-## 它的定位
+## 在流程中的位置
 
 `to-tickets` 是主要建構鏈中的一個步驟：
 
@@ -96,4 +96,4 @@
 grill-with-docs → to-spec → to-tickets → implement → code-review → retro
 ```
 
-上游是 [to-spec](https://aihero.dev/skills-to-spec)，它提供已確定的規格供其進行切片；請將兩者保持在同一個未中斷的上下文視窗中。下游是 [implement](https://aihero.dev/skills-implement)，它在每個全新 session 中建構一個 ticket，驅動 [tdd](https://aihero.dev/skills-tdd) 進行測試，並以 [code-review](https://aihero.dev/skills-code-review) 收尾。[implement-spec](https://aihero.dev/skills-implement-spec) 是另一種下游方式：它將相同的阻擋邊讀取為任務圖，並在一個整合分支上平行建構每個就緒的 ticket。當你不確定哪項 skill 或流程合適時，[ask-matt](https://aihero.dev/skills-ask-matt) 會為你引導。
+上游是 [to-spec](https://aihero.dev/skills-to-spec)，它交給此技能一份已確定的規格來切分。請將兩者保持在同一個脈絡視窗中，兩者之間不要清除。下游是 [implement](https://aihero.dev/skills-implement)，它每個全新工作階段建構一張工單，驅動 [tdd](https://aihero.dev/skills-tdd) 進行測試，並以 [code-review](https://aihero.dev/skills-code-review) 收尾。[implement-spec](https://aihero.dev/skills-implement-spec) 是另一條往下的路。它將相同的阻擋邊當作任務圖來讀取，並在單一整合分支上平行建構每張就緒的工單。當你不確定哪個技能或流程適合時，[ask-matt](https://aihero.dev/skills-ask-matt) 會為你指路。

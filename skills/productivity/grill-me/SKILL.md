@@ -1,7 +1,7 @@
 ---
 name: grill-me
-description: '無情提問的深度訪談，以淬鍊計劃或設計。'
+description: '以毫不留情的訪談來磨利計畫或設計。'
 disable-model-invocation: true
 ---
 
-使用 "grilling" 呼叫 Skill 工具。
+以 "grilling" 呼叫 Skill 工具。

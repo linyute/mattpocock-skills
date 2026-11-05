@@ -1,25 +1,23 @@
-# 問題追蹤器整合僅限於主流工具
+# 議題追蹤器整合：僅限 GitHub、GitLab 與本機 markdown
 
-`setup-matt-pocock-skills` 僅針對**主流**問題追蹤器提供第一類支援。要求新增對小眾、新興或單一廠商實驗性追蹤器的支援均屬於超出範疇。
+`setup-matt-pocock-skills` 只對三種議題追蹤器提供一級支援，分別對應 `skills/engineering/setup-matt-pocock-skills/` 中的一個種子範本：
 
-## 為何這屬於超出範疇
+- **GitHub**（`issue-tracker-github.md`，透過 `gh`）
+- **GitLab**（`issue-tracker-gitlab.md`，透過 `glab`）
+- **本機 markdown**（`issue-tracker-local.md`，位於 `.scratch/` 底下的檔案）
 
-每個問題追蹤器後端都在技能中硬式編碼了 CLI 形式（指令、旗標、輸出解析）。每個新的後端都是永久的維護層面，因為隨著工具 CLI 的演進它必須持續運作，且必須持續針對 `/to-spec`、`/to-tickets`、`/triage` 及相關技能進行測試。這種成本僅值得為有相當比例的使用者實際擁有的追蹤器付出。
+為任何其他追蹤器新增一級後端的請求，都不在範圍內。這包括 Jira、Linear、Azure DevOps、Trello、YouTrack，以及新的以代理程式為重心的追蹤器。
 
-「主流」是一種判斷考量，而非數字門檻：
+## 為什麼不在範圍內
 
-- GitHub、GitLab 與 Backlog.md 是我們認為屬於主流的工具：廣為人知、廣泛使用，且早已脫離實驗階段。
-- 一個擁有幾百顆 GitHub 星星的全新面向代理工具則不是，無論其設計多麼有趣。
+每個議題追蹤器後端都會將一種 CLI 的形式寫死在技能中（指令、旗標、輸出解析）。每個新後端都是永久的維護面，因為它必須隨著該工具 CLI 的演進而持續運作，而且必須持續針對 `/to-spec`、`/to-tickets`、`/triage` 等技能進行測試。我使用 GitHub，所以那是我真正能持續確保正確的後端。GitLab 的形式夠接近，可以順帶支援，而本機 markdown 根本不需要 CLI。
 
-星星數、年份與下載次數在做出決定時是有用的訊號，但都不是絕對規則。規則是：一般的工程師能否認出這個工具，並有可能為其團隊選擇它？
+熱門程度並不會改變這一點。Jira 被廣泛使用，也有官方 CLI（`acli`），但它仍不會得到範本：它是一個我沒在使用的後端，有自己的連結語意、工作流程狀態與 CLI 怪癖需要持續測試。無論該工具是否為主流，成本都落在我身上。
 
-針對非主流追蹤器的權宜方案已經存在：
-
-- 用於輕量化儲存庫內追蹤的 `local markdown`。
-- 用於想要自行串接的使用者的 `other/custom`。
-
-兩者皆不需要核心技能知曉特定工具。
+其他所有追蹤器都透過 `/setup-matt-pocock-skills` 中的**其他（Other）**選項處理：你以一段文字描述你的工作流程，技能會將它以文字形式記錄在 `docs/agents/issue-tracker.md` 中。該檔案屬於你。如果你已經精煉出可行的 Jira 或 Linear 工作流程，請將它保留在你自己的儲存庫中或公開發佈，並讓設定指向它。
 
 ## 先前的請求
 
-- #99：「將 dex 新增為問題追蹤器後端」（提出請求時 dex 約有 3 個月歷史且約 300 顆星星）
+- #99：「Add dex as an issue tracker backend」（提出請求時，dex 已推出約 3 個月、約 300 顆星）
+- #258：「Add Jira as first-class issue tracker via Rovo MCP」
+- #1137：「Add Jira as a first-class issue tracker, via Atlassian's official CLI (`acli`)」

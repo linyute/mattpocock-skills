@@ -1,73 +1,73 @@
-## 它的功能
+## 功能說明
 
-`research` 透過閱讀掌握答案的來源來回答問題，接著在儲存庫中留下一個附帶引用的 Markdown 檔案。它僅依據**[主要來源 (primary sources)](https://www.aihero.dev/ai-coding-dictionary/primary-source)**工作：官方文件、原始程式碼、規格、第一方 API。它會將每項陳述追溯至掌握該陳述的來源，因此當 API 本身的文件可以存取時，它不會重複引用部落格文章對該 API 的說明。
+`research` 藉由閱讀擁有答案的來源來回答問題，然後在儲存庫中留下一份附有引用的 Markdown 檔案。它只使用**[第一手來源](https://www.aihero.dev/ai-coding-dictionary/primary-source)**：官方文件、原始碼、規格、第一方 API。它會把每項主張追溯到擁有該主張的來源，因此當 API 本身的文件可取得時，它不會轉述部落格文章對該 API 的說法。
 
-它不會在對話中回答你。其輸出是一個檔案，寫入儲存庫既有用於保留此類筆記的位置，並在每項陳述附上連結。這就是重點所在：一份你可以回應、交給另一個 agent 或丟棄的文件，而不是隨著 [session](https://www.aihero.dev/ai-coding-dictionary/session) 結束而消失的回答。
+它不會在對話中回答你。輸出是一個檔案，寫在儲存庫原本存放這類筆記的位置，每項主張都附有連結。你得到的是一份可以回應、可以交給其他代理程式、也可以丟棄的文件，而不是[工作階段](https://www.aihero.dev/ai-coding-dictionary/session)結束就消失的答案。
 
-## 何時使用它
+## 何時使用
 
-輸入 `/research`，或者當任務轉變為閱讀繁瑣工作時，[agent](https://www.aihero.dev/ai-coding-dictionary/agent) 會自動使用它。
+輸入 `/research`，或在任務演變成閱讀跑腿工作時，由[代理程式](https://www.aihero.dev/ai-coding-dictionary/agent)自動使用。
 
-當下一步是從工作目錄外部*查明某些事情*（第三方 API 如何運作、規格實際上寫了什麼、版本聲明是否屬實），而且你不想停下自己的執行緒親自閱讀時，請使用它。你的需求決定該使用哪項 skill：
+當下一步是從工作目錄之外*查明某件事*（第三方 API 的行為、規格怎麼說、版本主張是否成立），而你不想為了閱讀而讓自己的思路停擺時使用。你需要什麼，決定該用哪個技能：
 
-| 你的需求 | 使用技能 |
+| 你需要什麼 | 使用 |
 | --- | --- |
-| 決定正等待取得的外部事實 | `research` |
-| 透過訪談*與*你共同做出的決定 | [grilling](https://aihero.dev/skills-grilling) |
-| 持久的架構決策，寫入 `GLOSSARY.md` 與 ADR | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) |
-| 查明某種方法是否適用於你的程式碼庫 | [prototype](https://aihero.dev/skills-prototype) |
-| 一個 session 放不下的龐大計畫 | [wayfinder](https://aihero.dev/skills-wayfinder) |
+| 某項決策正在等待的外部事實 | `research` |
+| 與你一起、透過訪談做出的決策 | [grilling](https://aihero.dev/skills-grilling) |
+| 寫入 `GLOSSARY.md` 與 ADR 的長期架構決策 | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) |
+| 找出某種做法在你的程式碼庫中是否可行 | [prototype](https://aihero.dev/skills-prototype) |
+| 大到無法在一個工作階段中掌握的計畫 | [wayfinder](https://aihero.dev/skills-wayfinder) |
 
-`research` 與 `grill-with-docs` 之間的界線在於**回傳內容的保存期限**。Research 產生短期資產：例如本週該函式庫的驗證機制如何運作。ADR 則記錄你保留下來的決策。如果你正在產出的是一項決策而非事實，你是在進行 [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling)，而不是 research。
+`research` 與 `grill-with-docs` 之間的界線，在於**所得結果的保存期限**。Research 產生短命的事實，例如這個函式庫的驗證機制在本週的行為。ADR 記錄的是你要長期保留的決策。如果你產出的是決策而不是事實，那你是在做 [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling)，不是做研究。
 
-## 委派繁瑣工作
+## 委派的跑腿工作
 
-其最具代表性的做法是將閱讀工作當作**背景 agent** 執行。你繼續工作；它自行出發、將每項陳述追溯至其主要來源、撰寫一份 Markdown 檔案並回報結果。Research 是你委派的繁瑣工作，而不是外包思考：你獲得一份文件來進行 grilling、規劃或針對其設計，而最終裁決仍在於你。
+閱讀以**背景代理程式**的方式執行。你繼續工作，它把每項主張追溯到第一手來源、寫出一個 Markdown 檔案，然後回報。Research 是你委派的跑腿工作，不是外包的思考。你得到一份可供拷問、規劃或據以設計的文件，而決策仍由你來做。
 
-這種委派是不受防護的，背景 agent 可以自行繁衍出進一步的背景 agent。這是該 skill 紀錄最詳盡的粗糙之處。
+沒有任何機制阻止背景代理程式自行再產生另一個背景代理程式。這是此技能記載最完整的問題。
 
-檔案存放的位置由儲存庫決定，而非由 skill 決定：它遵循既有筆記的任何慣例，如果沒有慣例，它會挑選合理的位置並告訴你在哪裡。每次執行都會寫入一個檔案。
+檔案放哪裡由儲存庫決定，不是由技能決定。它遵循儲存庫中既有的筆記慣例。若沒有，它會挑選一個合理的位置並告訴你。每次執行寫出一個檔案。
 
 ## 常見問題
 
-**它繁衍出第二個 research agent。這是預期的行為嗎？**
+**它產生了第二個 research 代理程式。這是預期的嗎？**
 
-不是。這是一個尚未解決的 bug，[issue #530](https://github.com/mattpocock/skills/issues/530)。該 skill 指示其呼叫端啟動一個背景 agent，但沒有限制 agent 類型，因此它繁衍出的 agent 是一個持有 `Agent` 工具與相同指示的 `general-purpose` agent，並再次觸發它們。有一位回報者測量到單一 research 任務在三個重疊執行中花費了大約 45 萬個 [token](https://www.aihero.dev/ai-coding-dictionary/token)，且重複的執行在半小時後完全在視野之外結束。這在 Claude Code 之外也重現了；在 Codex 與 GPT-5.6-sol 中也確認了相同的巢狀情況。目前尚未發布修復。使用者透過加入一行指示來修補自己安裝的複本，告訴已經是 [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) 的 agent 自己完成工作，這有所幫助但屬於指示層級，而非結構性層級。呼叫後請留意你的背景任務清單，並停止重複的任務。
+不是。這是一個未解決的錯誤，[issue #530](https://github.com/mattpocock/skills/issues/530)。技能告訴其呼叫者啟動一個背景代理程式，卻沒有限制代理程式的類型。於是呼叫者產生了一個 `general-purpose` 代理程式，它擁有 `Agent` 工具與相同的指示，並再次依指示行事。有一位回報者測得單一研究任務在三次重疊的執行中花費約 45 萬個[權杖](https://www.aihero.dev/ai-coding-dictionary/token)，而重複的那個在半小時後才完成，使用者根本看不到。它在 Claude Code 之外也會發生。使用者確認在搭配 GPT-5.6-sol 的 Codex 中出現相同的巢狀情況。目前沒有已發佈的修正。使用者已自行修補其安裝的副本，加上一行告訴已經是[子代理程式](https://www.aihero.dev/ai-coding-dictionary/subagent)的代理程式自己做這項工作，這有幫助，但那只是一項指示，不是結構性的修正。叫用技能之後，請留意你的背景任務清單並停止重複的那個。
 
-相反的失敗情況也存在：如果你自己的全域指示禁止 agent 重新委派工作，背景 agent 將禮貌地拒絕該任務，而 skill 則悄悄地什麼都不做。
+相反的失敗也會發生。如果你自己的全域指示禁止代理程式重新委派工作，背景代理程式就會拒絕該任務，而技能什麼也沒做，也不告訴你。
 
-**檔案應該放在哪裡，我應該 commit 它嗎？**
+**檔案該放哪裡，我該提交它嗎？**
 
-該 skill 會將檔案放在儲存庫既有存放筆記的位置，除此之外沒有任何定見。社群的共識相當明確：ADR 會保留，research 檔案則不保留。針對這個問題，Discord 討論串中最一針見血的說法是：「ADR 要留。其他所有東西在完成後封存或刪除。否則它會變成工作的殘留物，如果你偏離了規格/研究，還可能毒害未來的儲存庫讀取。」Research 檔案記錄的是撰寫當天屬實的內容，因此過期的檔案比沒有更糟。權衡之下，這些產出物並不真正屬於 git，而且它們也沒有標準歸宿：人們改用 Obsidian、獨立的知識儲存庫或 issue 追蹤器。
+技能把檔案放在儲存庫原本存放筆記的位置，沒有進一步的意見。社群的看法大致底定：保留 ADR，不保留 research 檔案。Discord 上關於此問題的一個討論串說得最清楚：「ADR 要。其他一切在完成後就封存或刪除。否則它會變成工作的殘渣，而且如果你已偏離規格/研究，它可能毒害日後對儲存庫的讀取。」Research 檔案記錄的是撰寫當天為真的事，因此過時的檔案比沒有更糟。整體而言，這些檔案不屬於 git，而且它們沒有標準的歸宿。人們改用 Obsidian、獨立的知識儲存庫或議題追蹤器。
 
-**什麼算作「高信任度」的主要來源，由誰決定？**
+**什麼算是「高可信度」的第一手來源，由誰決定？**
 
-由[模型](https://www.aihero.dev/ai-coding-dictionary/model)決定。該 skill 列出了符合資格的來源*種類*（官方文件、原始程式碼、規格、第一方 API），並且沒有允許清單、沒有網域閘門、也沒有驗證階段。這是該 skill 最初被提出時最強烈的反對意見，且從未被公開解答：「將五個 research subagent 指向垃圾，只會讓你更快得到五個自信的錯誤答案。你們要如何把關什麼算作高信任度來源？」你實際擁有的緩解措施是每項陳述上的引用。隨機追蹤其中的兩到三個。如果它們連到的是該事物的摘要而非事物本身，那麼該次執行就未能達成其唯一的任務。
+由[模型](https://www.aihero.dev/ai-coding-dictionary/model)決定。技能指名了合格來源的*種類*（官方文件、原始碼、規格、第一方 API），但沒有允許清單、沒有網域閘門，也沒有驗證步驟。這是此技能最初被提出時最大聲的反對意見，至今沒有人公開回答：「五個研究子代理程式指向垃圾，只會讓你更快得到五個自信的錯誤答案。你如何把關什麼算是高可信度來源？」你唯一的保護是每項主張上的引用。跟著點開其中兩三個。如果它們落在對該事物的摘要，而不是該事物本身，這次執行就失敗了。
 
-**後續的 session 會重用先前執行找到的內容嗎？**
+**後續的工作階段會重用先前執行的發現嗎？**
 
-不會。沒有任何機制會自動載入過去的 research 檔案；它是一份留在儲存庫中的文件，直到有人類或 skill 指向它。這在早期就被提出作為對此設計最有力的質疑：「價值在於 Markdown 變成 agent 後續重新閱讀的上下文，而不是擷取本身。一次性寫入的死檔案只不過是花俏的搜尋。」已發布的 skill 並未解決這個問題。在實務上，該檔案是透過特意提供給下一步驟來證明其價值：將其附加至規格、在 grilling session 中引用它、將 [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket) 指向它。
+不會。沒有任何東西會自動載入過去的 research 檔案。檔案留在儲存庫中，直到有人或某個技能指向它。這是對此設計最強的早期質疑：「價值在於 Markdown 變成代理程式日後重新讀取的脈絡，而不是抓取本身。只寫一次的死檔案只是花俏的搜尋。」已發佈的技能並未解決這點。實務上，只有在你親自把檔案餵給下一步時它才有用：把它附加到規格、引述到 grilling 工作階段、讓[工單](https://www.aihero.dev/ai-coding-dictionary/ticket)指向它。
 
-**為什麼不直接要求 agent 去閱讀文件？**
+**為什麼不直接叫代理程式去讀文件？**
 
-你可以這麼做，而一行正是這麼寫的兩行 prompt 就是這項 skill 取代的操作方式。該 skill 相比 prompt 帶來的兩個優勢：它在背景執行因此能讓你的 session 保持乾淨的[上下文 (context)](https://www.aihero.dev/ai-coding-dictionary/context)，而且主要來源限制與附帶引用的檔案輸出每次都以相同方式產出，而不是取決於你碰巧如何措辭。相較於 [harness](https://www.aihero.dev/ai-coding-dictionary/harness) 本身的 deep-research 模式，差異在於產出物與來源紀律，而非搜尋本身。如果兩行 prompt 就能解決你在小型問題上的需求，就使用兩行 prompt。
+你可以，而一個正是這樣寫的兩行提示詞，就是此技能所取代的做法。技能給你提示詞所沒有的兩樣東西。它在背景執行，所以你工作階段的[脈絡](https://www.aihero.dev/ai-coding-dictionary/context)保持乾淨。而且第一手來源的限制與附引用的檔案輸出每次都相同，不取決於你如何措辭提示詞。與[執行框架](https://www.aihero.dev/ai-coding-dictionary/harness)自己的深度研究模式相比，差別在於檔案與第一手來源規則，而不在搜尋。如果對於小問題兩行提示詞就能給你所需，就用兩行提示詞。
 
-**它什麼時候會停止閱讀？**
+**它何時停止閱讀？**
 
-該 skill 中沒有停止標準，這表現為兩種看似相反卻是同一缺口的抱怨：深入過頭的 agent，以及廣泛涵蓋主題卻遺漏唯一重要細節的 agent。一位實踐者將其描述為「deep-research skill 有時過於深入。而指示 agent 去研究通常會導致遺漏關鍵細節。」劃定範圍是你的責任。一個狹窄、可回答的問題（單一 API、單一行為、單一版本聲明）產生的回傳結果遠優於「研究 X」。
+技能沒有停止準則。這表現為兩種看似相反、成因卻相同的抱怨：代理程式挖得太深，以及代理程式廣泛涵蓋主題卻漏掉關鍵的那個細節。一位實踐者這樣說：「深度研究技能有時有點太深了。而且叫代理程式去研究，通常會漏掉關鍵細節。」你必須設定範圍。狹窄、可回答的問題（一個 API、一種行為、一項版本主張）所得到的結果，遠好於「research X」。
 
-**`/wayfinder` 建立了 research ticket。我要自己解決那些嗎？**
+**`/wayfinder` 建立了 research 工單。我要自己解決它們嗎？**
 
-不需要，它現在會替你觸發。在 v1.1 以來未發布的變更中，charting session 會為每個 research ticket 繁衍一個 `/research` subagent 並平行銷毀處理它們，將發現記錄在拋棄式的 `research/<name>` 分支上，並附帶來自 ticket 的[上下文指標 (context pointer)](https://www.aihero.dev/ai-coding-dictionary/context-pointer)。Research ticket 是 wayfinder 單一 session 一個 ticket 規則的唯一例外，因為它們是 [AFK](https://www.aihero.dev/ai-coding-dictionary/afk)：沒有任何事情等待你。這些分支有兩個已知的障礙：曾看過 subagent 從絕無意圖合併的分支開啟草稿 PR（[issue #576](https://github.com/mattpocock/skills/issues/576)），且日後刪除該分支會破壞 ticket 所持有的上下文指標。
+不用，現在它會替你觸發。在 v1.1 之後尚未發佈的變更中，繪圖工作階段會為每張 research 工單產生一個 `/research` 子代理程式，並平行執行它們。每個都把發現記錄在一個用完即丟的 `research/<name>` 分支上，並從工單附上一個[脈絡指標](https://www.aihero.dev/ai-coding-dictionary/context-pointer)。Research 工單是 wayfinder 每個工作階段一張工單規則的唯一例外，因為它們是 [AFK](https://www.aihero.dev/ai-coding-dictionary/afk)：沒有任何事在等你。一個已知問題：日後刪除該分支會使工單中的脈絡指標失效。
 
-## 若運作正常，會符合以下情況
+## 如果以下情況出現，代表它有效
 
-- 你自己的 session 繼續進行。如果你坐在那裡看著它閱讀，表示委派並未發生。
-- 正好出現一個新的背景任務。出現名稱近乎相同的第二個任務則是巢狀 bug。
-- 出現一份新的 Markdown 檔案，位於儲存庫既有用於筆記的資料夾中，且 agent 會告訴你路徑。
-- 其中的每項陳述都附帶連結，且隨機追蹤兩個連結會讓你連到官方文件、規格或實際的原始檔案，而非某人的介紹文章。
-- 你僅憑該檔案就能做出之前卡住的決定，而無需自己回頭去查閱來源。
+- 你自己的工作階段持續進行。如果你坐著看它閱讀，代表委派並未發生。
+- 剛好出現一個新的背景任務。名稱幾乎相同的第二個就是巢狀錯誤。
+- 出現一個新的 Markdown 檔案，位於儲存庫已用來放筆記的資料夾，而且代理程式告訴你路徑。
+- 其中每項主張都帶有連結，隨機點開兩個，會帶你到官方文件、規格或原始檔案本身，而不是某人對它的文章。
+- 你只憑該檔案就能做出你原本卡住的決策，不必自己回頭查閱來源。
 
-## 它的定位
+## 它在哪個位置
 
-一個隨時可用、為思考型 skill 提供素材而非位於建構鏈中的獨立工具。它的檔案是要帶*入*工作流程的產物：當事實已經擺在眼前時，[grilling](https://aihero.dev/skills-grilling) 與 [grill-with-docs](https://aihero.dev/skills-grill-with-docs) 能提出更銳利的問題，而 [to-spec](https://aihero.dev/skills-to-spec) 則可以對照它進行綜合彙整。[wayfinder](https://aihero.dev/skills-wayfinder) 是唯一直接呼叫它的 skill，利用 `/research` subagent 解決其地圖上的每個 research ticket。關於整體架構圖，請參閱 [ask-matt](https://aihero.dev/skills-ask-matt)。
+`research` 是隨時可用的獨立技能。它餵養思考型技能，而不是建構鏈中的一個步驟。你把它的檔案帶*進入*流程。[grilling](https://aihero.dev/skills-grilling) 與 [grill-with-docs](https://aihero.dev/skills-grill-with-docs) 在已有事實時會問出更犀利的問題，而 [to-spec](https://aihero.dev/skills-to-spec) 可據以綜合。[wayfinder](https://aihero.dev/skills-wayfinder) 是直接叫用它的唯一技能。它用一個 `/research` 子代理程式解決地圖上的每張 research 工單。若要看完整地圖，請參閱 [ask-matt](https://aihero.dev/skills-ask-matt)。

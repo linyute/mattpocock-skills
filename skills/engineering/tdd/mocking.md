@@ -1,28 +1,28 @@
-# 何時進行模擬 (Mock)
+# 何時模擬
 
-僅在**系統邊界**進行模擬：
+只在**系統邊界**進行模擬：
 
 - 外部 API（付款、電子郵件等）
 - 資料庫（有時 - 優先使用測試資料庫）
-- 時間/隨機性
+- 時間／隨機性
 - 檔案系統（有時）
 
 不要模擬：
 
-- 你自己的類別/模組
+- 你自己的類別／模組
 - 內部協作者
-- 任何由你控制的事物
+- 任何你能控制的東西
 
-## 針對可模擬性進行設計
+## 為可模擬性而設計
 
-在系統邊界，設計易於模擬的介面：
+在系統邊界，設計容易模擬的介面：
 
-**1. 使用依賴注入 (Dependency Injection)**
+**1. 使用相依性注入**
 
-傳入外部相依性，而非在內部建立它們：
+將外部相依項傳入，而不是在內部建立它們：
 
 ```typescript
-// 易於模擬
+// 容易模擬
 function processPayment(order, paymentClient) {
   return paymentClient.charge(order.total);
 }
@@ -34,26 +34,26 @@ function processPayment(order) {
 }
 ```
 
-**2. 偏好 SDK 風格的介面而非通用的擷取函式**
+**2. 優先採用 SDK 風格的介面，而非通用的 fetcher**
 
-為每個外部操作建立特定函式，而非使用帶有條件邏輯的單一通用函式：
+為每個外部操作建立特定的函式，而不是一個帶有條件邏輯的通用函式：
 
 ```typescript
-// 良好：每個函式均可獨立模擬
+// 好：每個函式都可獨立模擬
 const api = {
   getUser: (id) => fetch(`/users/${id}`),
   getOrders: (userId) => fetch(`/users/${userId}/orders`),
   createOrder: (data) => fetch('/orders', { method: 'POST', body: data }),
 };
 
-// 不良：模擬需要在模擬內部使用條件邏輯
+// 壞：模擬時需要在 mock 內部加入條件邏輯
 const api = {
   fetch: (endpoint, options) => fetch(endpoint, options),
 };
 ```
 
-SDK 方式代表著：
-- 每個模擬回傳一個特定形狀
+SDK 做法意味著：
+- 每個 mock 回傳一種特定的形狀
 - 測試設定中沒有條件邏輯
-- 更容易看出測試運用了哪些端點
-- 針對每個端點具有型別安全性
+- 更容易看出測試執行了哪些端點
+- 每個端點都有型別安全

@@ -1,97 +1,97 @@
 ## 功能說明
 
-`implement` 建構已經敲定的工作。你將它指向一張 [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket)、一份 [spec](https://www.aihero.dev/ai-coding-dictionary/spec)、或是你剛在對話中商定好的計畫，它就會撰寫程式碼、在接縫處推動 [tdd](https://aihero.dev/skills-tdd)、在執行過程中進行型別檢查、在最後執行 [code-review](https://aihero.dev/skills-code-review)，並 commit 至當前分支。
+`implement` 負責建構已經決定好的工作。你將它指向一張[工單（ticket）](https://www.aihero.dev/ai-coding-dictionary/ticket)、一份[規格（spec）](https://www.aihero.dev/ai-coding-dictionary/spec)，或是你剛在對話中達成共識的計畫，它就會撰寫程式碼、在接縫處驅動 [tdd](https://aihero.dev/skills-tdd)、邊做邊進行型別檢查、在最後執行 [code-review](https://aihero.dev/skills-code-review)，並提交到目前的分支。
 
-它絕不會推翻或重新討論計畫。沒有訪談、沒有釐清環節、也不會提議不同的做法。上游敲定的任何內容就是其輸入，而本技能的全部任務就是將其轉化為一個 commit。這正是它與對全新的 [agent](https://www.aihero.dev/ai-coding-dictionary/agent) 輸入「建構這個」的區別所在，後者在建構的同時往往會樂於重新設計該工作。
+它絕不會重新開啟計畫。沒有訪談、沒有釐清回合，也不會提出不同的做法。上游已確定的內容就是輸入，而此技能的全部工作就是將其轉換為一次提交。這正是它與對全新的[代理程式（agent）](https://www.aihero.dev/ai-coding-dictionary/agent)直接輸入「建構這個」的差別，後者往往會在建構時重新設計工作內容。
 
 ## 何時使用
 
-你必須自行輸入 `/implement` 來呼叫它：agent 不會主動使用它。它隨附了 `disable-model-invocation: true`，因此其他技能也無法呼叫它。無論 [ask-matt](https://aihero.dev/skills-ask-matt) 或 [to-tickets](https://aihero.dev/skills-to-tickets) 在何處提到「然後針對每張票券執行 `/implement`」，那都是給你的指示，而非 agent 會未經提示就主動執行的動作。
+你需要自行輸入 `/implement` 來呼叫它，代理程式不會自行使用它。它附帶 `disable-model-invocation: true`，因此其他技能也無法呼叫它。凡是 [ask-matt](https://aihero.dev/skills-ask-matt) 或 [to-tickets](https://aihero.dev/skills-to-tickets) 說「然後對每張工單執行 `/implement`」之處，那是給你的指示，而不是代理程式會主動去做的事。
 
-目前工作所處的狀態決定了這是否為合適的技能：
+工作目前所在的位置，決定了這是否為合適的技能：
 
-| 工作所處狀態… | 建議使用的技能 |
+| 工作是… | 該使用 |
 | --- | --- |
-| tracker 上的票券 | `/implement #42`，每個 [session](https://www.aihero.dev/ai-coding-dictionary/session) 處理一張票券，並在票券之間 [clear](https://www.aihero.dev/ai-coding-dictionary/clearing) context |
-| 規格，尚未拆分，且建構跨越多個 session | 先使用 [to-tickets](https://aihero.dev/skills-to-tickets)，然後針對每張票券執行 `/implement` |
-| 規格，且建構規模較小 | 直接針對該規格執行 `/implement` |
-| 僅存在於你剛才的對話中，且規模依然很小 | 直接在同一個視窗中就地執行 `/implement` |
-| 尚未記錄於任何地方 | [grill-with-docs](https://aihero.dev/skills-grill-with-docs)，若無程式碼庫則使用 [grill-me](https://aihero.dev/skills-grill-me) |
-| 一項你想透過測試先行完成的具體行為，沒有規格 | 直接使用 [tdd](https://aihero.dev/skills-tdd) |
-| 已經建構完成，且你希望進行檢查 | 直接使用 [code-review](https://aihero.dev/skills-code-review) |
+| 追蹤器上的一張工單 | `/implement #42`，每個[工作階段（session）](https://www.aihero.dev/ai-coding-dictionary/session)處理一張工單，在工單之間[清除](https://www.aihero.dev/ai-coding-dictionary/clearing)上下文 |
+| 尚未拆分的規格，且建構橫跨多個工作階段 | 先用 [to-tickets](https://aihero.dev/skills-to-tickets)，再對每張工單執行 `/implement` |
+| 一份規格，且建構規模小 | 直接針對該規格執行 `/implement` |
+| 只存在於你剛才的對話中，且規模仍小 | 就在同一個視窗內直接 `/implement` |
+| 尚未寫在任何地方 | [grill-with-docs](https://aihero.dev/skills-grill-with-docs)，若沒有程式碼庫則用 [grill-me](https://aihero.dev/skills-grill-me) |
+| 你想以測試先行方式處理的某個具體行為，且沒有規格 | 直接使用 [tdd](https://aihero.dev/skills-tdd) |
+| 已經建構完成，而你想要檢查 | 直接使用 [code-review](https://aihero.dev/skills-code-review) |
 
-同一 session 的情境值得特別說明，因為該技能自身的第一行並未涵蓋此情況。`SKILL.md` 提到「規格或票券」，這會促使[模型](https://www.aihero.dev/ai-coding-dictionary/model)去尋找根本不存在的檔案。如果計畫僅存在於討論串中，請在呼叫時明確說明。
+同一工作階段的情況值得特別點出，因為此技能自己的第一行並未涵蓋它。`SKILL.md` 寫的是「規格或工單」，這會促使[模型（model）](https://www.aihero.dev/ai-coding-dictionary/model)去尋找一個不存在的檔案。如果計畫只存在於對話串中，呼叫時請明說。
 
 ## 先決條件
 
-`implement` 會 commit 到你目前所在的分支。它不會建立分支，也不會主動詢問。在開始之前，請確認你處於希望寫入工作成果的分支上。
+`implement` 會提交到你目前所在的分支。它不會建立分支，也不會詢問。開始之前，請確認你位於想要放置這些工作的分支上。
 
-若票券來自 [to-tickets](https://aihero.dev/skills-to-tickets)，它們所在的 tracker 是由 [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) 所設定。`code-review` 在結尾時會讀取相同設定以尋找原始規格。
+如果工單來自 [to-tickets](https://aihero.dev/skills-to-tickets)，則 [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) 已設定好它們所在的追蹤器。`code-review` 在收尾時會讀取同一份設定，以找出原始規格。
 
-## 單次執行的運作流程
+## 一次執行做了什麼
 
-一次執行包含依序進行的五個節奏：
+一次執行依序包含五個步驟：
 
-1. 讀取票券或規格並理清接縫。
-2. 在預先商定的接縫處推動 [tdd](https://aihero.dev/skills-tdd)，一次處理一個紅燈-綠燈切片。
-3. 頻繁進行型別檢查，並在過程中執行單一測試檔案。
-4. 在最後執行一次完整測試套件。
-5. 執行 [code-review](https://aihero.dev/skills-code-review)，接著 commit 到當前分支。
+1. 讀取工單或規格，並找出接縫。
+2. 在預先約定的接縫處驅動 [tdd](https://aihero.dev/skills-tdd)，一次一個紅綠切片。
+3. 頻繁進行型別檢查，並邊做邊執行單一測試檔案。
+4. 在最後執行一次完整的測試套件。
+5. 執行 [code-review](https://aihero.dev/skills-code-review)，然後提交到目前的分支。
 
-一次執行涵蓋一張票券。[to-tickets](https://aihero.dev/skills-to-tickets) 產生的票券是曳光彈式的垂直切片，其規模剛好能放入單一全新的 [context window](https://www.aihero.dev/ai-coding-dictionary/context-window)，因此預期的節奏為：clear context、實作一張票券、commit、再次 clear。每張票券皆自成一體，這正是上一張票券的 context 可以被丟棄的原因。
+一次執行涵蓋一張工單。[to-tickets](https://aihero.dev/skills-to-tickets) 產生的工單是曳光彈式（tracer-bullet）的垂直切片，大小以能放入單一全新的[上下文視窗（context window）](https://www.aihero.dev/ai-coding-dictionary/context-window)為準，因此預期的節奏是：清除上下文、實作一張工單、提交、再次清除。每張工單都是自給自足的，所以你可以捨棄前一張工單的上下文。
 
-## 預先商定的接縫
+## 預先約定的接縫
 
-該技能仰賴的核心概念是**接縫（seam）**：你在其上觀察行為的公開邊界，而無需深入內部。測試存在於接縫處。在撰寫任何程式碼之前，於預先商定的接縫處展開工作是維持測試長久耐用的關鍵，因為底層的實作可以在測試無需變動的情況下重寫。
+此技能的核心概念是**接縫（seam）**，也就是你不必深入內部就能觀察行為的公開邊界。測試就存在於接縫處。當接縫在任何程式碼出現之前就已約定，測試便能長久有效，而你可以在不更動測試的情況下重寫底層實作。
 
-「預先商定」這個詞承載了實質分量，也是本技能最薄弱的環節。`implement` 內部沒有任何機制來商定接縫。`tdd` 才是會主動提問的技能，且它會拒絕在未確認的接縫處撰寫測試。因此在實務上，商定要麼發生在上游的規格中，要麼發生在執行的第一輪交流中。如果兩處都沒有發生，該先決條件就永遠不會被觸發，執行過程便會悄悄轉變成「單純寫程式碼」。在規格中明確指出接縫正是防止此現象的方法。
+「預先約定」這一點很重要，同時也是此技能最薄弱之處。`implement` 內部沒有任何機制來約定接縫。會詢問的是 `tdd` 技能，它拒絕在未經確認的接縫處撰寫測試。所以實務上，這項約定要嘛發生在上游的規格中，要嘛發生在執行的第一次交流中。如果哪裡都沒有發生，這次執行就會變成「直接寫程式碼」，而且沒有任何警告。在規格中明列接縫，就是避免這種情況的方法。
 
 ## 常見問題
 
-**它完成了，但我的票券依然處於開啟狀態且驗收準則未勾選。**
+**它完成了，但我的工單仍然是開啟狀態，驗收條件也仍未勾選。**
 
-沒錯，這在預料之中。`implement` 沒有完工步驟。它結束於 commit，且從不碰觸工作項目，這點已在 GitHub Issues 與本機 markdown tracker 上確認，因此這並非 tracker 整合的問題。它也不會針對 `code-review` 產出的發現採取行動，亦不會勾選原始 issue 上的 `- [ ]` 核取方塊。請自行關閉票券並確認驗收準則。這在相依性鏈條上的影響最為嚴重，因為 `to-tickets` 將前緣定義為所有阻擋項皆已關閉的票券。若沒有任何項目被關閉，就永遠不會有項目顯式解除阻擋。
+沒錯，這是預期中的行為。`implement` 沒有完成步驟。它在提交時就結束，從不碰觸工作項目。在 GitHub Issues 與本機 markdown 追蹤器上都是如此，所以這不是追蹤器整合的問題。它也不會依據 `code-review` 產生的發現採取行動，也不會勾選原始議題上的 `- [ ]` 核取方塊。請自行關閉工單並核對驗收條件。這在相依鏈上最為重要，因為 `to-tickets` 將前沿（frontier）定義為所有阻擋項目都已關閉的工單。如果沒有任何東西被關閉，就不會有任何東西明顯地解除阻擋。
 
-**我可以一次將它指向所有票券，或平行執行多張票券嗎？**
+**我可以一次將它指向我所有的工單，或平行執行多個嗎？**
 
-使用 `/implement` 不行：一次呼叫對應一張票券。若要在單次執行中處理整個規格，請使用 [implement-spec](https://aihero.dev/skills-implement-spec)，它會在就緒的前緣上將票券散發給 [subagents](https://www.aihero.dev/ai-coding-dictionary/subagent)（每個都在各自獨立的 worktree 中），並將它們合併到單一整合分支上。在同一個簽出目錄中並排執行多個 `/implement` session 不僅僅是不受支援而已：一份實地報告指出，在同一個下午處理三個 issue 的過程中，某個 session 的 `git commit --amend` 落到了另一個 session 的 commit 上、stash 從 `refs/stash` 中消失、且 commits 落到了錯誤的分支上。這些 session 共用同一個工作目錄、索引（index）與 HEAD。Git worktrees 是社群採用的因應方案，請注意 `refs/stash` 在不同 worktree 之間也是共用的，因此單靠 worktree 無法解決 stash 的問題。
+`/implement` 不行：一次呼叫，一張工單。若要在一次執行中處理整份規格，請使用 [implement-spec](https://aihero.dev/skills-implement-spec)，它會將就緒前沿上的每張工單交給在各自 worktree 中的[子代理程式（subagent）](https://www.aihero.dev/ai-coding-dictionary/subagent)，然後將結果合併到單一整合分支。在同一個檢出目錄中並排執行多個 `/implement` 工作階段，情況比不支援還糟。一份實地回報描述了，在一個下午、三個議題之間，某個工作階段中的 `git commit --amend` 落在另一個工作階段的提交上、stash 從 `refs/stash` 消失，以及提交落到錯誤的分支上。這些工作階段共用同一個工作目錄、同一個索引，以及同一個 HEAD。使用者以 git worktree 來繞過這個問題，但 `refs/stash` 在各 worktree 之間也是共用的，所以光靠 worktree 並不能解決 stash 的問題。
 
-**它可以建立 pull request 而非直接 commit 嗎？**
+**它可以開啟 pull request 而不是直接提交嗎？**
 
-沒有內建此功能。它會直接 commit 到當前分支，有些人覺得這過於急躁：程式碼在他們有機會驗證其正常運作之前就已經落地。這裡沒有設定旗標，也沒有 PR 模式。大家通常會在呼叫時覆寫它（「commit 到分支並建立 PR」）或透過編輯本機技能副本來調整。當 agent 確實撰寫 PR 時，[pr](https://aihero.dev/skills-pr) 會塑造其內文結構。
+沒有內建。它會直接提交到目前的分支。有些人覺得這樣太急躁，因為程式碼在他們能驗證其運作之前就已落地。沒有設定旗標，也沒有 PR 模式。大家會在呼叫時覆寫（「提交到一個分支並開啟 PR」），或是編輯自己本機的技能副本。當代理程式撰寫 PR 時，由 [pr](https://aihero.dev/skills-pr) 來塑造其內文。
 
-**`code-review` 表示它看不到我的變更。**
+**`code-review` 說它看不到我的變更。**
 
-`code-review` 審查的是 `git diff <fixed-point>...HEAD`，這排除了 staged 與 working-tree 的變更。`implement` 在 commit 前執行它，因此除非已經存在過渡 commit，否則該 diff 中沒有任何內容可供審查。多人回報了此問題，且雙方皆尚未修復。請先 commit，再對照你分支的起始點進行審查。
+`code-review` 審查的是 `git diff <fixed-point>...HEAD`，這不包含已暫存與工作樹中的變更。`implement` 在提交之前執行它，所以除非已經存在中途的提交，否則該 diff 中沒有任何東西可供審查。多人回報過這個問題，且雙方都尚未修正。請先提交，再針對你分出分支的那個點進行審查。
 
-另外，有些人特意不希望在執行過程中包含審查，因為 agent 審查自己剛寫出的程式碼會對其自身方案產生偏見。在全新的 session 中針對固定點執行 [code-review](https://aihero.dev/skills-code-review) 是一個合理的替代方案，這也是該技能在獨立 sub-agents 中執行其兩個維度的相同原因。
+另外，有些人根本不想在執行過程中進行審查，因為代理程式審查它剛寫好的程式碼，會偏袒自己的解決方案。在全新的工作階段中針對固定點執行 [code-review](https://aihero.dev/skills-code-review) 是一個有效的替代方案。同樣的偏誤，也是該技能將其兩個面向交由不同的子代理程式執行的原因。
 
-**一張票券消耗了 15 萬 tokens。是我使用方式有誤嗎？**
+**一張工單燒掉了 150k 個 token。我是不是用錯了？**
 
-很可能是票券規模過大，而非誤用技能。單次執行包含程式碼庫探索、每個接縫的紅燈-綠燈循環、完整測試套件以及審查，因此具有一定複雜度的票券超過 10 萬個 [tokens](https://www.aihero.dev/ai-coding-dictionary/token) 實屬正常，而非發生錯誤的徵兆。解決槓桿在於上游：在 [to-tickets](https://aihero.dev/skills-to-tickets) 中合理劃分票券規模，使每張票券都能放入單一全新視窗中。若單張票券持續膨脹，請將其拆分，而不是提高[投入程度（effort）](https://www.aihero.dev/ai-coding-dictionary/effort)層級。
+大概不是。更可能是工單太大。一次執行包含程式碼庫探索、每個接縫的紅綠迴圈、完整測試套件，以及一次審查，因此一張非瑣碎的工單超過 100k 個 [token](https://www.aihero.dev/ai-coding-dictionary/token) 是正常的，並不代表出了問題。解決方法在上游。在 [to-tickets](https://aihero.dev/skills-to-tickets) 中將工單切成適當大小，讓每張都能放入一個全新的視窗。如果單張工單持續超標，就將它拆分，而不是提高[投入程度（effort）](https://www.aihero.dev/ai-coding-dictionary/effort)等級。
 
-**在全新 session 中執行 `/implement #2` 處理了完全無關的事物。**
+**在全新工作階段中執行 `/implement #2`，結果處理了完全無關的東西。**
 
-`#2` 會對照 agent 所能看見的任何編號清單進行解析，在全新的 session 中，這可能是一個待辦檔案、檢查清單或另一個工作清單，而非設定好的 tracker。此解析具盲目自信而非安全閉合（fail-closed），因此在它開始之前錯誤往往不明顯。請傳遞完整參照、issue URL 或 `owner/repo#2`，並在它開始之前要求它確認回報標題。
+代理程式將 `#2` 對應到了上下文中的另一份編號清單，例如待辦檔案或檢查清單，而不是已設定的追蹤器。`implement` 現在會從議題追蹤器擷取傳入的參照，並在開始前說明其標題，且在參照有歧義時會詢問。請確認該標題與你想要的工單相符；傳入議題 URL 或 `owner/repo#2` 可以完全消除歧義。
 
-## 運作正常的指標
+## 運作正常的跡象
 
-- Session 一開始會讀取票券或規格並重述其即將建構的內容，而非向你詢問要建構什麼。
-- 你能在追蹤記錄中看見實際的 `/tdd` 呼叫，而不僅僅是 diff 中出現測試。
-- 在執行過程中重複執行型別檢查與單一測試檔案，並在接近尾聲時執行一次完整測試套件。
-- 執行過程在無需你提示繼續的情況下，順利於當前分支產生 commit。
-- diff 是一張票券的工作量變更：貫穿各層的垂直切片，而非多張票券混雜在一起。
+- 工作階段一開始就是讀取工單或規格，並重述它將建構的內容，而不是詢問你要建構什麼。
+- 你可以在追蹤紀錄中看到實際的 `tdd` Skill 工具呼叫，而不只是 diff 中出現測試。
+- 型別檢查與單一測試檔案在執行期間重複執行，而完整測試套件在接近結尾時執行一次。
+- 執行過程在不需你提示它繼續的情況下，就到達你目前分支上的一次提交。
+- diff 只有一張工單份量的變更：一個貫穿每一層的垂直切片，而不是把好幾張工單一併掃進來。
 
-## 適用位置
+## 在流程中的位置
 
-`implement` 是主要鏈條的建構步驟：
+`implement` 是主要流程鏈中的建構步驟：
 
 ```txt
 grill-with-docs → to-spec → to-tickets → implement → code-review → retro
 ```
 
-其相鄰技能為 [to-tickets](https://aihero.dev/skills-to-tickets)（產出其所消耗的票券並宣告決定其順序的阻擋邊）；[tdd](https://aihero.dev/skills-tdd)（在其內部針對每個接縫推動）；以及 [code-review](https://aihero.dev/skills-code-review)（在 commit 之前執行）。它位於規劃技能的下游並信任它們。它不會重新驗證所接收內容的架構形態，因此結構不良的地圖或水平分層的票券都會照章建構。
+它的鄰近技能有：[to-tickets](https://aihero.dev/skills-to-tickets)，產出它所消耗的工單，並宣告決定順序的阻擋關係；[tdd](https://aihero.dev/skills-tdd)，它在每個接縫處於內部驅動；以及 [code-review](https://aihero.dev/skills-code-review)，它在提交之前執行。它位於規劃技能的下游，並信任它們。它不會重新驗證所收到內容的形狀，所以結構不良的地圖或水平分層的工單，會照原樣被建構出來。
 
-這份信任正是為何 [wayfinder](https://aihero.dev/skills-wayfinder) 會在 [to-spec](https://aihero.dev/skills-to-spec) 處併入鏈條，而非將其地圖直接連入 `implement`。只有當工作量經證實確實很小時，才從地圖直接跳至 `implement`。
+這種信任正是 [wayfinder](https://aihero.dev/skills-wayfinder) 在 [to-spec](https://aihero.dev/skills-to-spec) 處併入流程鏈，而不是將其地圖直接迴圈送入 `implement` 的原因。只有在該工作事實上規模很小時，才從地圖直接進入 `implement`。
 
-當你不確定自己身處哪個流程時，[ask-matt](https://aihero.dev/skills-ask-matt) 是涵蓋整個集合的路由器。
+當你不確定自己處於哪種流程時，[ask-matt](https://aihero.dev/skills-ask-matt) 是整套技能的路由器。

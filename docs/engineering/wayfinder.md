@@ -1,103 +1,103 @@
-## 它的功能
+## 功能說明
 
-`wayfinder` 處理一項單一 agent [session](https://www.aihero.dev/ai-coding-dictionary/session) 無法容納的龐大工作：一個你可以指出**目的地**但尚無法看清路線的想法，並在你的 issue 追蹤器上將其規劃為一份由**決策 ticket** 組成的共享**地圖 (map)**，接著一次解決一個 ticket，直到道路清晰。
+`wayfinder` 處理單一代理程式[工作階段](https://www.aihero.dev/ai-coding-dictionary/session)容納不下的大型工作。這類構想的**目的地**說得出來，但路線還看不清楚。Wayfinder 會在你的議題追蹤器上，將它繪製成由**決策票券**組成的共用**地圖**，然後一次解決一張票券，直到路線明朗為止。
 
-它負責規劃，而非執行。每個 ticket 都包含一個問題，其解決結果是一項決策，而非要執行的建構切片；當在有人動手建構該事物之前不再剩下任何需要決定的事項時，地圖即告完成。這條單一規則將 wayfinder ticket 與一般的實作 [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket) 區分開來，也是 agent 最常違反的規則。當地圖清除完畢時，wayfinder 進行交接；它不會繼續深入程式碼。
+它只做規劃，不做建構。每張票券都是一個問題，答案是一項決策，而不是某個建構切片。當動手建構之前已無任何事項需要決定時，地圖就完成了。這條規則區分了 wayfinder 票券與一般的實作[票券](https://www.aihero.dev/ai-coding-dictionary/ticket)，也是代理程式最常違反的規則。地圖清空後，wayfinder 會交接，不會繼續往程式碼推進。
 
-## 何時使用它
+## 何時使用
 
-你透過輸入 `/wayfinder` 來呼叫它；[agent](https://www.aihero.dev/ai-coding-dictionary/agent) 不會自行使用它。
+輸入 `/wayfinder` 來呼叫；[代理程式](https://www.aihero.dev/ai-coding-dictionary/agent)不會自行啟用它。
 
-它是該集合中最沉重、最密集的流程，因此觸發條件很嚴格：工作必須確實大於單一 agent session 所能容納的範圍，且通往目的地的路線必須充滿迷霧。拆分非常明確：單一 session 規劃使用 `/grill-with-docs`，多 session 規劃使用 `/wayfinder`。
+這是整組技能中最重的流程，因此觸發條件很窄。工作規模必須大於單一代理程式工作階段所能容納，且通往目的地的路線必須不明確。分界在於工作階段數量：單一工作階段的規劃用 `/grill-with-docs`，跨多個工作階段的規劃用 `/wayfinder`。
 
-| 你眼前所擁有的 | 該執行什麼 |
+| 你面前的狀況 | 該執行什麼 |
 | --- | --- |
-| 一次討論即可確定的範圍良好之功能 | [grill-me](https://aihero.dev/skills-grill-me)，或者當有程式碼庫時使用 [grill-with-docs](https://aihero.dev/skills-grill-with-docs) |
-| 全新專案，或跨越多個 session 且路線仍不明確的建構 | `/wayfinder` |
-| 決策已經完成的討論串 | [to-spec](https://aihero.dev/skills-to-spec)：直接跳過地圖 |
-| 已清除的 wayfinder 地圖 | [to-spec](https://aihero.dev/skills-to-spec)，接著 [to-tickets](https://aihero.dev/skills-to-tickets) 與 [implement](https://aihero.dev/skills-implement) |
-| 已經變得過於龐大的既有 session | 說「交接給 `/wayfinder`」（[handoff](https://aihero.dev/skills-handoff) 既能橋接到地圖，也能從地圖橋接出來） |
+| 範圍明確、一次就能敲定的功能 | [grill-me](https://aihero.dev/skills-grill-me)，若有程式碼庫則用 [grill-with-docs](https://aihero.dev/skills-grill-with-docs) |
+| 全新專案，或橫跨多個工作階段的建構，路線仍不明確 | `/wayfinder` |
+| 決策早已做完的討論串 | [to-spec](https://aihero.dev/skills-to-spec)：直接跳過地圖 |
+| 已清空的 wayfinder 地圖 | [to-spec](https://aihero.dev/skills-to-spec)，接著 [to-tickets](https://aihero.dev/skills-to-tickets) 與 [implement](https://aihero.dev/skills-implement) |
+| 已經膨脹過大的既有工作階段 | 說「hand off to `/wayfinder`」（[handoff](https://aihero.dev/skills-handoff) 既能銜接進入地圖，也能從地圖銜接出去） |
 
-全新開闢並非必要條件。Wayfinder 經常在既有或建構了一半的程式碼庫上使用，而且在那些場合它甚至更銳利，因為許多迷霧在於「此處既有的真實情況為何」，而非「我們應該做什麼」。
+不一定要是全新專案。人們經常在舊有與半成品的程式碼庫上使用 wayfinder，而且在那裡可能更有用，因為許多迷霧是「這裡已經是什麼狀況」，而不是「我們該怎麼做」。
 
 ## 先決條件
 
-地圖及其 ticket 存放在儲存庫的 issue 追蹤器上，因此 wayfinder 需要 [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) 所奠定的追蹤器串接設定。該步驟會寫入一個「Wayfinding operations」小節，說明如何為 GitHub、GitLab 或本地 Markdown 表達地圖、其子 ticket、阻擋邊以及前沿查詢。Wayfinder 透過你的 `CLAUDE.md` / `AGENTS.md` 中的指標解析該文件，而非固定路徑；在完全沒有設定追蹤器的情況下，它會退回到本地 Markdown 檔案。
+地圖與其票券存放在儲存庫的議題追蹤器上，因此 wayfinder 需要 [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) 的追蹤器設定。該步驟會寫入「Wayfinding operations」章節。此章節說明如何在 GitHub、GitLab 或本機 markdown 上表達地圖、其子票券、阻擋關係與前線查詢。Wayfinder 透過你的 `CLAUDE.md` / `AGENTS.md` 中的指標找到該文件，而不是固定路徑。若未設定追蹤器，則退回使用本機 markdown 檔案。
 
-追蹤器不是裝飾品。阻擋關聯正是追蹤器自身 UI 能以視覺化方式呈現前沿的關鍵，而沒有原生相依性連結的追蹤器（例如自架的 Gitea）會使 wayfinder 降級為從地圖文字推斷阻擋者，這樣雖能運作但需要更緊密的監督。
+追蹤器負責實際的工作。其原生阻擋連結會在追蹤器自己的 UI 中顯示前線。在沒有原生相依連結的追蹤器上（例如自行架設的 Gitea），wayfinder 會從地圖文字推斷阻擋關係。這可行，但你必須更密切地監督。
 
-## 地圖、迷霧與前沿
+## 地圖、迷霧與前線
 
-**地圖 (map)** 是一個標記為 `wayfinder:map` 的單一 issue；其 ticket 是其子 issue。它是一個**索引，而非儲存庫**：一項決策只存在於剛好一個地方，即其 ticket 中，而地圖只對其進行概述與連結。Session 以低解析度載入地圖，並按需求深入個別 ticket，這正是讓地圖能持續成長而無需讓每個 session 都為其全部歷史付出代價的原因。
+**地圖**是一個標記為 `wayfinder:map` 的單一議題，其票券就是它的子議題。它是**索引，而非儲存庫**。一項決策只存在於一個地方，也就是它的票券，地圖只提供一行摘要與連結。工作階段以低解析度載入地圖，需要時再開啟個別票券。這讓地圖可以持續成長，而不必讓每個工作階段都載入整段歷史。
 
-地圖上存在四件事物：
+地圖有四個章節：
 
-- **目的地 (Destination)**：抵達此地圖終點時的樣貌。在任何 ticket 存在之前指出目的地是規劃的第一步，因為目的地鎖定了衡量每個 ticket 的範圍。
-- **迄今決策 (Decisions so far)**：每個已關閉 ticket 一行，各自連結到細節實際存放之處。
-- **尚未規範 (Not yet specified)**：**戰爭迷霧 (fog of war)**。你預知即將到來但尚無法精確表述的決策。迷霧對比 ticket 的檢驗標準在於你*現在*能否精確陳述問題，而非能否回答問題。解決一個 ticket 可以清除其前方的迷霧，並將現在可規範的內容晉升為全新 ticket。
-- **超出範圍 (Out of scope)**：被判定超出目的地的工作。迷霧只會*朝向*目的地聚集，因此超出範圍的工作會被關閉且永不晉升。
+- **目的地。** 這張地圖的終點長什麼樣子。你要在任何票券存在之前先定義它，因為目的地決定了衡量每張票券的範圍。
+- **目前已做的決策。** 每張已關閉的票券一行，並附上詳細內容所在位置的連結。
+- **尚未明確。** 這就是**戰爭迷霧**：你知道即將到來、但還無法明確表述的決策。區分迷霧與票券的測試是：你*現在*能否精確陳述該問題，而不是你能否回答它。當你解決一張票券，它前方的迷霧就會散去，任何現在可以明確說明的事項都會升級成新的票券。
+- **範圍之外。** 超出目的地的工作。迷霧只會朝著目的地*聚集*，因此範圍之外的工作會保持關閉，永遠不會升級。
 
-**前沿 (frontier)** 是開放、未被阻擋、未被領取的 ticket（已知邊緣）。Session 在進行任何工作之前透過將 ticket 指派給自己來領取它，因此受指派者*即代表*領取狀態，平行 session 會跳過它。全文一律以名稱指稱 ticket，絕非僅使用單純的 `#42`；在敘述中滿螢幕的 issue 編號是無法辨讀的。
+**前線**是指所有開放、未被阻擋、未被認領的票券集合（已知範圍的邊緣）。工作階段在開始任何工作之前，先將票券指派給自己來認領。受託人*就是*認領，因此並行的工作階段會跳過該票券。工作階段以名稱來指稱票券，絕不使用單純的 `#42`，因為一大堆議題編號在敘述中很難閱讀。
 
-## 四種決策 ticket 類型
+## 四種決策票券類型
 
-每個 ticket 都帶有 `wayfinder:<type>` 標籤，且要麼是 **[HITL](https://www.aihero.dev/ai-coding-dictionary/human-in-the-loop)**（與代表自己的人類共同處理），要麼是 **[AFK](https://www.aihero.dev/ai-coding-dictionary/afk)**（單獨由 agent 驅動）。HITL ticket 只能透過即時交流來解決；自行回答自己 [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) 問題的 agent 就破壞了規則。
+每張票券都帶有 `wayfinder:<type>` 標籤。每張票券不是 **[HITL](https://www.aihero.dev/ai-coding-dictionary/human-in-the-loop)**（與能代表自己發言的人類共同處理），就是 **[AFK](https://www.aihero.dev/ai-coding-dictionary/afk)**（僅由代理程式驅動）。HITL 票券只能透過即時交流來解決。代理程式若自己回答自己的[拷問](https://www.aihero.dev/ai-coding-dictionary/grilling)問題，就違反了規則。
 
-| 類型 | 模式 | 何時使用它 | 解決方式 |
+| 類型 | 模式 | 何時使用 | 解決方式 |
 | --- | --- | --- | --- |
-| `grilling` | HITL | 預設選項。問題可以透過充分討論來解決。 | 在全新的 session 中結合 [grilling](https://aihero.dev/skills-grilling) 與 [domain-modeling](https://aihero.dev/skills-domain-modeling) |
-| `prototype` | HITL | 「這應該看起來像什麼」或「這應該如何運作」：討論無法解決的問題。 | [prototype](https://aihero.dev/skills-prototype)，建構好的產物從 ticket 作為資產連結 |
-| `research` | AFK | 工作目錄外部的事實正在阻礙決策。 | 一個 [research](https://aihero.dev/skills-research) [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent)，在規劃時觸發並在 `research/<name>` 分支上平行處理銷毀 |
-| `task` | 兩者皆可 | 沒有需要決定的事情，但手動工作阻礙了決策，例如開通存取權限、註冊服務或轉移資料以便查看其形狀。 | 在可行的情況下由 agent 單獨處理，否則為人類提供精確的檢核清單 |
+| `grilling` | HITL | 預設類型。問題可以透過討論來解決。 | 在全新工作階段中使用 [grilling](https://aihero.dev/skills-grilling) 加上 [domain-modeling](https://aihero.dev/skills-domain-modeling) |
+| `prototype` | HITL | 「這個看起來該如何」或「這個行為該如何」：光靠討論無法解決的問題。 | [prototype](https://aihero.dev/skills-prototype)，並從票券連結到建構出的成品 |
+| `research` | AFK | 工作目錄之外的某項事實阻擋了一項決策。 | [research](https://aihero.dev/skills-research) [子代理程式](https://www.aihero.dev/ai-coding-dictionary/subagent)，在繪製地圖時啟動，並在 `research/<name>` 分支上平行執行 |
+| `task` | 皆可 | 沒有需要決定的事項，但手動工作阻擋了決策，例如佈建存取權、註冊服務，或搬移資料以便查看其形狀。 | 能由代理程式獨自完成就由它完成，否則提供給人類一份精確的檢查清單 |
 
-`task` 是唯一負責*執行*而非決策的類型，它透過解除對決策的阻擋來證明自身存在的價值，絕不能用於交付目的地的一部分。這是在實務中最常出錯的類型：agent 將其解讀為實作步驟，並開始在地圖內部編寫產品程式碼。
+`task` 是唯一*執行*而非決定的類型。它出現在地圖上，只是因為它能解除某項決策的阻擋，絕不是因為它交付了目的地的一部分。這個類型在實務中最常出錯。代理程式會把它當成實作步驟，開始在地圖內撰寫產品程式碼。
 
-Research 是*每個 session 一個 ticket* 的唯一例外。
+Research 是「*每個工作階段一張票券*」的唯一例外。
 
 ## 常見問題
 
-**這與 `/grill-with-docs` 有何不同？我該從哪一個開始？**
-在於 Session 數量，而非專案大小。`/grill-with-docs` 是單一 session 規劃；wayfinder 是多 session 規劃。如果你能在單一對話中掌握全局，grilling 是更廉價且更好的工具，而 wayfinder 在那種情況下確實較慢且較沉重。社群定下來的簡要規則：只有在工作放不進單一 session 時，wayfinder 才有意義。這是目前為止最常被問到的 wayfinder 問題，且不斷有人提問是因為描述沒有告訴你自己的任務在該界線上位於何處。你必須自行判斷 session 數量。
+**這與 `/grill-with-docs` 有何不同？我該從哪個開始？**
+差別在於工作階段數量，而非專案大小。`/grill-with-docs` 是單一工作階段的規劃；wayfinder 是多工作階段的規劃。如果你能在一次對話中容納整件事，拷問更便宜也更好，而 wayfinder 在這種情況下更慢也更繁重。社群的簡短說法是：只有工作無法塞進單一工作階段時，wayfinder 才有意義。這是迄今為止 wayfinder 被問得最多的問題。人們一再詢問，是因為技能描述並未告訴你自己的工作落在這條線的哪一側。你必須自行判斷工作階段數量。
 
-**當它詢問「目的地」時，是指本次 session 的結束還是全部的結束？**
-整份地圖。這意味著整份地圖的目的地，而不僅僅是初始 session。這個問題讀起來有些模稜兩可，因為 wayfinder 本質上就是一個多 session 工具，因此 session 範圍的答案永遠不合適。典型的目的地包含可交接的[規格 (spec)](https://www.aihero.dev/ai-coding-dictionary/spec)、規劃開始前鎖定的決策、概念驗證，或是像資料遷移這樣的就地變更。
+**當它問「目的地」時，是指這個工作階段的終點，還是一切的終點？**
+是整張地圖的終點，而不只是第一個工作階段。這個問題的措辭有些模稜兩可，但 wayfinder 依定義就是多工作階段的工具，因此以工作階段為範圍的答案永遠不合理。典型的目的地包括：要交接的[規格](https://www.aihero.dev/ai-coding-dictionary/spec)、在規劃開始前要鎖定的決策、概念驗證，或像資料遷移這類就地變更。
 
-**地圖已經清除。wayfinder 難道沒有已經寫好規格並建立 ticket 嗎？為什麼我還需要 `/to-spec` 和 `/to-tickets`？**
-沒有。Wayfinder 的 ticket 是決策 ticket，當地圖關閉時它們也都全部關閉了。剩下的內容是一份充滿連結決策的地圖，這並不是建構計畫。[to-spec](https://aihero.dev/skills-to-spec) 將這些連結的決策收斂為一份規格（`/to-spec #<map_issue>`），而 [to-tickets](https://aihero.dev/skills-to-tickets) 則將其切分為示蹤彈實作 ticket。將地圖直接循環套入 [implement](https://aihero.dev/skills-implement) 會跳過收斂步驟並拋棄連結的細節。只有在工作規模確實很小時才直接進入實作。人們確實執行過縮短的管道並回報有效；這兩個額外的步驟為你帶來審核者或同事可以閱讀的明確規格產出物，你越不是單打獨鬥，這一點就越重要。
+**地圖已清空。Wayfinder 不是已經寫好規格並建立票券了嗎？為什麼我還需要 `/to-spec` 和 `/to-tickets`？**
+不是。Wayfinder 的票券是決策票券，地圖關閉時它們也全部關閉了。剩下的是一張滿是相互連結決策的地圖，那不是建構計畫。[to-spec](https://aihero.dev/skills-to-spec) 會將這些相互連結的決策收斂成一份規格（`/to-spec #<map_issue>`），而 [to-tickets](https://aihero.dev/skills-to-tickets) 再將該規格切分成曳光彈式的實作票券。如果你把地圖直接丟給 [implement](https://aihero.dev/skills-implement)，就會跳過收斂，並遺失相互連結的細節。只有當工作最後證明規模很小時，才直接進入實作。有些人執行較短的流程，並回報可行。多出的兩個步驟會給你一份明確的規格，供審查者或同事閱讀，當你不是單獨作業時，這點更為重要。
 
-**我的 agent 在 wayfinder session 進行到一半時開始撰寫正式環境程式碼。**
-此 skill 回報最多的失敗狀況，其背後有一個真實的漏洞。Wayfinder 的「規劃，不執行」預設可以在地圖的**備註 (Notes)** 中被覆寫，但備註是由 agent 撰寫的，因此限制條件及其豁免權存在於受限制方所擁有的同一檔案中。一位使用者看著 agent 在自己的備註中寫下「此地圖承載執行」，隨後在後續 session 中將其作為自己的許可讀回，並在正式伺服器上建構。目前 skill 內沒有針對「我堅持預設」的硬性停止機制。在有解決方案之前：閱讀非你親自繪製的地圖上的備註、將實作保留在獨立的 session 中，並將任何看似建構切片的 `wayfinder:task` 視為類型標記錯誤。
+**我的代理程式在 wayfinder 工作階段中途開始撰寫正式環境的程式碼。**
+這是此技能最常被回報的失敗，而且是由技能中一個真實的缺口所造成。你可以在地圖的**備註**中覆寫 wayfinder「只規劃、不執行」的預設。但備註是由代理程式撰寫的，因此限制與其豁免都存在於受限制的代理程式自己擁有的檔案中。有位使用者看著代理程式在自己的備註中寫下「這張地圖負責執行」。在後續的工作階段中，代理程式把那一行讀回來當作許可，並在線上伺服器上進行建構。技能中沒有針對「我指的是預設值」的硬性停止機制。在有之前，對於任何不是你自己繪製的地圖，請閱讀其備註，讓實作保持在獨立的工作階段中，並把任何看起來像建構切片的 `wayfinder:task` 視為類型標錯。
 
-**我規劃了 27 個 ticket，當我進行到第十三個時，其餘的已經不再合理。**
-這是一個真實且反覆被回報的結果，逐字摘自實際現場回報。Wayfinder 的預設直覺是進行全面規劃，而後續 ticket 建立在先前 ticket 所推翻的假設之上的地圖，正是此 skill 被指責的瀑布式陷阱。有兩件事可以抵禦它。將地圖的範圍限制在有界的目的地，而非整個產品。實踐者一致回報，範圍限定在一個明確 epic 的地圖表現優於龐大雜亂的「實作 V1」，而且規劃非常龐大的東西本來就不是目標：交付小型增量才是。並且積極進行[原型製作 (prototype)](https://www.aihero.dev/ai-coding-dictionary/prototyping)：路線能保持最新的全部原因在於，在實作依賴不確定性之前，透過廉價且具體的產物將其排除。Wayfinder 是「極致原型化」，而非「極致計畫化」。
+**我繪製了 27 張票券，做到第十三張時，其餘的就不再合理了。**
+這個問題逐字取自一份使用者回報，其他人也回報了相同的結果。預設情況下，wayfinder 會全面性地規劃。當後面的票券建立在前面票券已使其失效的假設上時，地圖就會落入批評者指責此技能的瀑布式陷阱。有兩件事可以幫上忙。第一，將地圖的範圍限定在有界的目的地，而不是整個產品。使用者回報，範圍限定在單一明確史詩的地圖表現更好，勝過龐雜的「實作 V1」。目標是交付小幅增量，而不是規劃某個非常龐大的東西。第二，積極地做[原型](https://www.aihero.dev/ai-coding-dictionary/prototyping)。路線能保持最新，是因為廉價而具體的成品在實作依賴它之前就暴露了不確定性。Wayfinder 是「prototypemaxxing」，而不是「planmaxxing」。
 
-**我可以平行處理多個 ticket 嗎？**
-前沿旨在向你展示哪些 ticket 是可領取的，而阻擋邊的存在使得平行工作在理論上是安全的。在實務上，一次處理一個是更安全的預設值。同時處理兩個 grilling ticket 的使用者在一個 session 中會被問及剛剛在另一個 session 中回答過的問題，因為 session 之間不共享[上下文 (context)](https://www.aihero.dev/ai-coding-dictionary/context)。在原型 ticket 上也存在一個已知的缺口：據回報曾有 agent 建構了三個 UI 變體，自己挑選了一個，然後關閉了 ticket。選擇權在於你，而該 skill 目前沒有足夠大聲地說明這一點。如果你確實平行執行，請先自行審核相依性圖。
+**我可以並行處理多張票券嗎？**
+前線會顯示你可以認領哪些票券，而阻擋關係讓並行工作在理論上是安全的。實務上，一次一張票券是較安全的預設。如果你同時處理兩張 grilling 票券，其中一個工作階段可能會問你剛在另一個工作階段回答過的問題，因為這些工作階段不共用任何[上下文](https://www.aihero.dev/ai-coding-dictionary/context)。Prototype 票券也有已知的缺口。有位使用者回報，代理程式建構了三種 UI 變體，自己選了一個，然後關閉了票券。那個選擇應該由你來做，而技能目前還沒有說得夠清楚。如果你確實要並行處理票券，請先自行檢閱相依圖。
 
-**我必須使用 GitHub Issues 嗎？**
-不需要。任何 issue 追蹤器都可以使用。GitHub 是支援最佳的路徑，因為其原生子 issue 與阻擋關聯讓前沿無需打開地圖即可見；GitLab、Linear、Jira 與本地 Markdown 都有人使用。兩個誠實的告誡。沒有原生阻擋功能的追蹤器意味著相依性圖必須從文字推斷，需要手動修正。而本地 Markdown 會將產出物放在儲存庫中，這是不建議的：將這些資料儲存在儲存庫中往往會導致意外持久化。開源維護者遇到的是相反的問題（公開追蹤器充滿 agent 產生的規劃 ticket），無論如何都傾向選擇本地 Markdown。
+**我一定要使用 GitHub Issues 嗎？**
+不用。任何議題追蹤器都可以。GitHub 的支援最好，因為其原生的子議題與阻擋關係，讓你不必開啟地圖就能看見前線。人們也使用 GitLab、Linear、Jira 與本機 markdown。有兩點要注意。在沒有原生阻擋功能的追蹤器上，wayfinder 會從文字推斷相依圖，你必須手動修正。本機 markdown 會把成品放進你的儲存庫，這並不建議，因為儲存在儲存庫中的資料往往會意外地留存下來。開源維護者遇到相反的問題（公開的追蹤器會充滿代理程式產生的規劃票券），而且往往仍然選擇本機 markdown。
 
-**Grilling 令人精疲力竭。每個問題都有三個段落那麼長。**
-這是關於 wayfinder 最尖銳的當前抱怨，且仍未解決。一位使用者給出的剖析：冗長本身造成了決策疲勞，且過長的篇幅剝離了*為什麼*要問這個問題的背景，因此隨著地圖變長，你遺失了從決策到決策之間的脈絡。冗長似乎是當前這組[模型](https://www.aihero.dev/ai-coding-dictionary/model)的特性，而非該 skill 的問題，且尚未有修復發布。流通中的實踐者緩解措施：降低[推理強度 (reasoning effort)](https://www.aihero.dev/ai-coding-dictionary/effort)，並在你的全域 `CLAUDE.md` 中放入淺白文字指示。無論如何，請做好在此投入實質思考的心理準備，因為 wayfinder 要求你進行的思考量不是缺陷，而是其大部分價值的所在。
+**拷問令人精疲力盡。每個問題都有三段那麼長。**
+這是對 wayfinder 最尖銳且尚未解決的抱怨，目前沒有人修好。有位使用者這樣拆解：冗長本身造成決策疲勞，而且篇幅掩蓋了代理程式*為什麼*問這個問題，所以隨著地圖成長，你會失去決策與決策之間的脈絡。這種冗長看起來是目前這批[模型](https://www.aihero.dev/ai-coding-dictionary/model)的特性，而非技能本身的特性。使用者嘗試了兩種緩解方式：降低[推理強度](https://www.aihero.dev/ai-coding-dictionary/effort)，以及在你的全域 `CLAUDE.md` 中加入白話語言的指示。無論如何，要預期在這裡必須費力思考。Wayfinder 需要你投入大量思考，而這正是它大部分的目的，而不是缺陷。
 
-**我已經關閉的一項決策後來被證明是錯的。我該編輯舊 ticket 還是建立新 ticket？**
-沒有官方指引，而 agent 的直覺是沒有幫助的：它往往會圍繞著糟糕的決策進行設計而非挑戰它，因此你必須手動引導。真正有效的是坦白告訴 wayfinder 發生了什麼變化；它會更新地圖、修訂受影響的 ticket，並在已關閉的 ticket 上留言。地圖中途的範圍變更是可以挽回的。一份你*特意設計*來改變的地圖則是劃定範圍的壞味道。
+**我已經關閉的某項決策後來證明是錯的。我該編輯舊票券還是建立新的？**
+目前沒有官方指引，而代理程式的預設行為也沒有幫助。它傾向於圍繞著錯誤的決策進行設計，而不是質疑它，所以你必須自行引導。有效的做法是直接告訴 wayfinder 發生了什麼變化。它接著會更新地圖、修訂受影響的票券，並在已關閉的票券上留言。你可以在地圖進行中從範圍變更中復原。但如果你*刻意設計*地圖會改變，那就表示範圍是錯的。
 
-**`decision-mapping` 去哪裡了？**
-就是這個 skill，在 v1.1 中重新命名為 `wayfinder`，並以 `/wayfinder` 呼叫。「Decision map」是術語且也不準確，因為四種 ticket 類型中只有一種本身真正算作決策。重新框架賦予該 skill 一套連貫的詞彙（目的地、戰爭迷霧、前沿、地圖），而不是額外堆疊出發明出來的術語。不過該單元保留了「decision」字眼：wayfinder ticket 被稱為**決策 ticket (decision ticket)**，正是為了防止人們將其理解為實作 ticket。
+**`decision-mapping` 去哪了？**
+就是這個技能。v1.1 將它更名為 `wayfinder`，你以 `/wayfinder` 來呼叫它。「Decision map」是行話，而且也不準確，因為四種票券類型中只有一種本身是決策。新名稱讓技能擁有一致的詞彙（目的地、戰爭迷霧、前線、地圖），而不是在上面再疊一個自創的術語。單位保留了「決策」這個詞：wayfinder 票券是**決策票券**，這樣人們就不會把它當作實作票券。
 
-## 若運作正常，會符合以下情況
+## 運作良好的跡象
 
-- 在單一 ticket 存在之前，目的地已經寫下並達成共識。
-- 每個開啟的 ticket 讀起來都像是一個問題。任何寫著「建構 X」的 ticket 要麼是類型標記錯誤，要麼屬於地圖的下游。
-- 你可以檢視追蹤器並看清哪些 ticket 是可領取的而無需打開地圖，因為這正是前沿透過原生阻擋自我呈現的方式。
-- Session 解決一個 ticket，將答案發布為解決留言，關閉它，並在地圖的「迄今決策」中留下一行。然後它便停下來。
-- **尚未規範**隨著時間推移而縮減。一片迷霧晉升為 ticket 後便會從該小節消失，而非同時存在於兩個地方。
-- 當開場的廣度優先 grill 完全沒有發現迷霧時，該 skill 會停下來並告訴你該工作規模足夠小，可以跳過地圖。
-- 完成地圖的 session 會引導你走向規格，而非 pull request。
+- 在任何票券存在之前，目的地就已寫下並獲得同意。
+- 每張開放的票券讀起來都像一個問題。任何讀起來像「建構 X」的票券，不是類型標錯，就是屬於地圖的下游。
+- 你可以查看你的追蹤器，在不開啟地圖的情況下看出哪些票券可以認領，因為原生阻擋關係顯示了前線。
+- 一個工作階段解決一張票券，將答案以解決留言貼出，關閉它，並在地圖的*目前已做的決策*中加上一行。然後它就停止。
+- **尚未明確**會隨時間縮小。當迷霧升級成票券時，它會離開該章節，不會同時出現在兩處。
+- 當一開始的廣度優先拷問完全沒發現任何迷霧時，技能會停止並告訴你，這項工作小到可以跳過地圖。
+- 完成地圖的工作階段會引導你前往規格，而不是拉取請求。
 
-## 它的定位
+## 定位
 
-`wayfinder` 是一個**情境式入口匝道 (situational on-ramp)**，而非預設的正門。由 grill 主導的想法 → 交付鏈條仍是大多數工作的起點；wayfinder 是當想法過於龐大而無法在單一 session 中容納時你所登上的工具，並且它在 [to-spec](https://aihero.dev/skills-to-spec) 處重新匯入該鏈條，因為清除的地圖負責交接而非建構。
+`wayfinder` 是**視情況使用的入口匝道**，而不是預設的起點。大多數工作仍然從以拷問為主導的構想 → 出貨鏈開始。當構想大到無法在一個工作階段中容納時，你才使用 wayfinder。它在 [to-spec](https://aihero.dev/skills-to-spec) 重新接回該鏈，因為已清空的地圖會交接，不會建構。
 
-在底層，它主要是其他掛載了 wayfinder 排程機制的 skill：[grilling](https://aihero.dev/skills-grilling) 與 [domain-modeling](https://aihero.dev/skills-domain-modeling) 解決預設 ticket 類型，[prototype](https://aihero.dev/skills-prototype) 解決討論無法解決的 ticket，而 [research](https://aihero.dev/skills-research) 作為 subagent 執行，因此其閱讀內容絕不會進入你的 session。[handoff](https://aihero.dev/skills-handoff) 是進出的橋樑：從超出身型的對話進入地圖，當 session 中途出現支線任務時從地圖出來。對於其他任何事物，[ask-matt](https://aihero.dev/skills-ask-matt) 會在整個集合中進行路由。
+大部分工作發生在 wayfinder 所排程的其他技能中。[grilling](https://aihero.dev/skills-grilling) 與 [domain-modeling](https://aihero.dev/skills-domain-modeling) 解決預設的票券類型，[prototype](https://aihero.dev/skills-prototype) 解決討論無法解決的票券，而 [research](https://aihero.dev/skills-research) 以子代理程式執行，讓它的閱讀內容不會進到你的工作階段。[handoff](https://aihero.dev/skills-handoff) 負責把工作移進與移出：從膨脹過大的對話移入地圖，以及在工作階段中出現支線任務時移出地圖。其他任何情況，[ask-matt](https://aihero.dev/skills-ask-matt) 會在整組技能中為你導引路線。

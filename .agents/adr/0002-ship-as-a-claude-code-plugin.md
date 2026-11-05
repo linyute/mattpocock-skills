@@ -39,3 +39,15 @@
 - `claude plugin details mattpocock-skills` 接著回報版本 1.2.0 並載入已推廣的技能。
 - 清單的 `source` 為 `{"source": "url", "url": "https://github.com/mattpocock/skills.git", "sha": …}`：**sha 是固定的**（pinned），因此發布內容會在該固定 SHA 移動時送達安裝的使用者，而非在我們打標籤的當下。在撰寫本文時，固定點落後 `main` 兩個提交，這就是為什麼它列出 22 個技能而非 `plugin.json` 中的 24 個。
 - 會話中的 `/plugin install mattpocock-skills` **未**執行：`/plugin` 在無前端（`claude -p`）會話中無法使用。它執行與 CLI 相同的解析器，且文件中記錄的範例格式為 `/plugin install <name>@claude-plugins-official`。
+
+## 更新，2026-10-07
+
+上述 Codex 限制已不再成立。Codex `main` 現在接受 `skills` 字串陣列，且在沒有 `.codex-plugin/` 時會改用 `.claude-plugin/`（[manifest.rs](https://github.com/openai/codex/blob/main/codex-rs/core-plugins/src/manifest.rs)）。Codex 仍會捨棄符號連結。
+
+在 Codex 0.161.0 上，透過 `@mattpocock` 市集安裝會載入已推廣的模型呼叫技能，不會載入 `misc/` 或 `in-progress/` 中的任何內容。Copilot CLI 會讀取相同的資訊清單，並回報「已安裝 27 個技能」。
+
+## 更新，2026-10-08：優先採用受管理安裝
+
+`@mattpocock` 現在是 Codex、Copilot 與 VS Code 的主要安裝途徑；Copilot 使用者需一次性選擇加入。Claude Code 仍採用 `claude-plugins-official`，如 2026-08-05 更新所述，因為它預設會自動更新，且不需要執行 `marketplace add`。
+
+上述版本不變條件現在適用於所有受管理的安裝途徑。`npm run version` 已透過執行 `scripts/sync-plugin-version.mjs` 維持此條件。`marketplace.json` 沒有 `version` 欄位，因此不會發生版本不一致。

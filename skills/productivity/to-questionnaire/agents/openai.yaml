@@ -1,5 +1,5 @@
 interface:
   display_name: "To Questionnaire"
-  short_description: "Front-load questions into a doc for someone to answer"
+  short_description: "將問題預先整理成文件，供他人回答"
 policy:
   allow_implicit_invocation: false

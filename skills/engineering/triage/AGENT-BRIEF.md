@@ -1,207 +1,207 @@
-# 撰寫 Agent 簡報
+# 撰寫代理程式簡報
 
-Agent 簡報是在 GitHub issue 或 PR 轉移至 `ready-for-agent` 時所發布的結構化留言。它是離線 Agent 工作時所依據的權威規格說明。原始內文和討論僅是情境脈絡：Agent 簡報才是真正的契約。
+代理程式簡報是當 GitHub 議題或 PR 移到 `ready-for-agent` 時，張貼在其上的結構化留言。它是 AFK 代理程式據以工作的權威規格。原始內文與討論僅作為上下文：代理程式簡報才是合約。
 
-此簡報陳述了 **Agent 應該做什麼**，這延伸至兩個層面：對於 issue 而言，這是從無到有建構變更；對於 PR 而言，這是*針對現有差異*還需要完成的工作：完成它、消除差距、處理審查重點。兩種情況下的原則相同；下方的 PR 範例展示了其中的差異。
+簡報陳述**代理程式應該做什麼**，這同時適用於兩種情境：對議題而言，是從無到有建構該變更；對 PR 而言，則是*針對既有 diff* 還剩下什麼要做：完成它、補足缺漏、處理審查意見。兩者原則相同；下方的 PR 範例展示了差異。
 
 ## 原則
 
-### 耐久性重於精確性
+### 持久性優先於精確性
 
-此 issue 可能會在 `ready-for-agent` 狀態停留數天或數週。與此同時，程式碼庫將會變更。撰寫簡報時應使其在檔案重命名、移動或重構時依然有用。
+議題可能在 `ready-for-agent` 狀態停留數天或數週。在這段期間，程式碼庫會改變。撰寫簡報時，要讓它即使檔案被重新命名、移動或重構，依然有用。
 
-- **要**描述介面、型別與行為契約
-- **要**指明 Agent 應尋找或修改的特定型別、函式簽名或設定結構
-- **不要**參照檔案路徑：它們會過期
-- **不要**參照行號
-- **不要**假設當前的實作結構將維持不變
+- **應該**描述介面、型別與行為合約
+- **應該**指名代理程式要尋找或修改的特定型別、函式簽章或設定結構
+- **不應該**參照檔案路徑：它們會過時
+- **不應該**參照行號
+- **不應該**假設目前的實作結構會保持不變
 
-### 行為導向，而非程序導向
+### 描述行為，而非程序
 
-描述系統應該做**什麼**，而非**如何**實作它。Agent 將會重新探索程式碼庫並做出自己的實作決策。
+描述系統**應該做什麼**，而不是**如何**實作。代理程式會重新探索程式碼庫，並自行做出實作決定。
 
-- **良好：**「`SkillConfig` 型別應接受 `CronExpression` 型別的選用 `schedule` 欄位」
-- **不良：**「開啟 src/types/skill.ts 並在第 42 行新增一個 schedule 欄位」
-- **良好：**「當使用者在沒有引數的情況下執行 `/triage` 時，他們應該看到需要注意的 issue 摘要」
-- **不良：**「在主要處理常式函式中新增一個 switch 陳述式」
+- **好的：**「`SkillConfig` 型別應接受型別為 `CronExpression` 的選用 `schedule` 欄位」
+- **不好的：**「開啟 src/types/skill.ts，並在第 42 行加入 schedule 欄位」
+- **好的：**「當使用者不帶參數執行 `/triage` 時，應看到需要關注的議題摘要」
+- **不好的：**「在主要處理函式中加入一個 switch 陳述式」
 
-### 完整的驗收準則
+### 完整的驗收條件
 
-Agent 需要知道何時算完成。每份 Agent 簡報都必須具有具體、可測試的驗收準則。每個準則應能獨立驗證。
+代理程式需要知道何時算完成。每份代理程式簡報都必須有具體、可測試的驗收條件。每項條件都應可獨立驗證。
 
-- **良好：**「執行 `gh issue list --label needs-triage` 會傳回已通過初始分類的 issue」
-- **不良：**「分流應該正常運作」
+- **好的：**「執行 `gh issue list --label needs-triage` 會傳回已經過初步分類的議題」
+- **不好的：**「分流應該正確運作」
 
-### 明確的範圍邊界
+### 明確的範圍界線
 
-陳述哪些內容超出範圍。這可以防止 Agent 畫蛇添足或對相鄰功能做出假設。
+說明哪些不在範圍內。這能避免代理程式過度修飾，或對相鄰功能做出假設。
 
 ## 範本
 
 ```markdown
 ## Agent Brief
 
-**Category:** bug / enhancement
-**Summary:** one-line description of what needs to happen
+**類別：** bug / enhancement
+**摘要：** 一行說明需要發生什麼事
 
-**Current behavior:**
-Describe what happens now. For bugs, this is the broken behavior.
-For enhancements, this is the status quo the feature builds on.
+**目前行為：**
+描述目前發生的情況。對於錯誤，這是出問題的行為。
+對於功能強化，這是該功能所建立在其上的現況。
 
-**Desired behavior:**
-Describe what should happen after the agent's work is complete.
-Be specific about edge cases and error conditions.
+**期望行為：**
+描述代理程式的工作完成後應該發生什麼。
+請具體說明邊界情況與錯誤條件。
 
-**Key interfaces:**
-- `TypeName`: what needs to change and why
-- `functionName()` return type: what it currently returns vs what it should return
-- Config shape: any new configuration options needed
+**關鍵介面：**
+- `TypeName`：需要變更什麼以及原因
+- `functionName()` 的傳回型別：目前傳回什麼，以及應該傳回什麼
+- 設定結構：需要的任何新設定選項
 
-**Acceptance criteria:**
-- [ ] Specific, testable criterion 1
-- [ ] Specific, testable criterion 2
-- [ ] Specific, testable criterion 3
+**驗收條件：**
+- [ ] 具體、可測試的條件 1
+- [ ] 具體、可測試的條件 2
+- [ ] 具體、可測試的條件 3
 
-**Out of scope:**
-- Thing that should NOT be changed or addressed in this issue
-- Adjacent feature that might seem related but is separate
+**不在範圍內：**
+- 不應在此議題中變更或處理的事項
+- 看似相關但實際上獨立的相鄰功能
 ```
 
 ## 範例
 
-### 良好的 Agent 簡報 (bug)
+### 好的代理程式簡報（錯誤）
 
 ```markdown
 ## Agent Brief
 
-**Category:** bug
-**Summary:** Skill description truncation drops mid-word, producing broken output
+**類別：** bug
+**摘要：** 技能描述截斷時會在單字中間斷開，產生損壞的輸出
 
-**Current behavior:**
-When a skill description exceeds 1024 characters, it is truncated at exactly
-1024 characters regardless of word boundaries. This produces descriptions
-that end mid-word (e.g. "Use when the user wants to confi").
+**目前行為：**
+當技能描述超過 1024 個字元時，它會在剛好第 1024 個字元處被截斷，
+不考慮單字邊界。這會產生在單字中間結束的描述
+（例如 "Use when the user wants to confi"）。
 
-**Desired behavior:**
-Truncation should break at the last word boundary before 1024 characters
-and append "..." to indicate truncation.
+**期望行為：**
+截斷應在 1024 個字元之前的最後一個單字邊界處斷開，
+並附加 "..." 以表示已截斷。
 
-**Key interfaces:**
-- The `SkillMetadata` type's `description` field: no type change needed,
-  but the validation/processing logic that populates it needs to respect
-  word boundaries
-- Any function that reads SKILL.md frontmatter and extracts the description
+**關鍵介面：**
+- `SkillMetadata` 型別的 `description` 欄位：不需要變更型別，
+  但填入該欄位的驗證/處理邏輯需要遵守
+  單字邊界
+- 任何讀取 SKILL.md frontmatter 並擷取描述的函式
 
-**Acceptance criteria:**
-- [ ] Descriptions under 1024 chars are unchanged
-- [ ] Descriptions over 1024 chars are truncated at the last word boundary
-      before 1024 chars
-- [ ] Truncated descriptions end with "..."
-- [ ] The total length including "..." does not exceed 1024 chars
+**驗收條件：**
+- [ ] 少於 1024 個字元的描述保持不變
+- [ ] 超過 1024 個字元的描述會在 1024 個字元之前的
+      最後一個單字邊界處截斷
+- [ ] 被截斷的描述以 "..." 結尾
+- [ ] 包含 "..." 在內的總長度不超過 1024 個字元
 
-**Out of scope:**
-- Changing the 1024 char limit itself
-- Multi-line description support
+**不在範圍內：**
+- 變更 1024 個字元的上限本身
+- 多行描述的支援
 ```
 
-### 良好的 Agent 簡報 (enhancement)
+### 好的代理程式簡報（功能強化）
 
 ```markdown
 ## Agent Brief
 
-**Category:** enhancement
-**Summary:** Add `.out-of-scope/` directory support for tracking rejected feature requests
+**類別：** enhancement
+**摘要：** 新增 `.out-of-scope/` 目錄支援，以追蹤被拒絕的功能請求
 
-**Current behavior:**
-When a feature request is rejected, the issue is closed with a `wontfix` label
-and a comment. There is no persistent record of the decision or reasoning.
-Future similar requests require the maintainer to recall or search for the
-prior discussion.
+**目前行為：**
+當功能請求被拒絕時，議題會以 `wontfix` 標籤與一則留言關閉。
+沒有對該決定及其理由的持久紀錄。
+日後類似的請求需要維護者自行回想或搜尋
+先前的討論。
 
-**Desired behavior:**
-Rejected feature requests should be documented in `.out-of-scope/<concept>.md`
-files that capture the decision, reasoning, and links to all issues that
-requested the feature. When triaging new issues, these files should be
-checked for matches.
+**期望行為：**
+被拒絕的功能請求應記錄在 `.out-of-scope/<concept>.md`
+檔案中，內容包含決定、理由，以及所有請求該功能的
+議題連結。在分流新議題時，應檢查這些檔案
+是否有相符的項目。
 
-**Key interfaces:**
-- Markdown file format in `.out-of-scope/`: each file should have a
-  `# Concept Name` heading, a `**Decision:**` line, a `**Reason:**` line,
-  and a `**Prior requests:**` list with issue links
-- The triage workflow should read all `.out-of-scope/*.md` files early
-  and match incoming issues against them by concept similarity
+**關鍵介面：**
+- `.out-of-scope/` 中的 Markdown 檔案格式：每個檔案應有一個
+  `# Concept Name` 標題、一行 `**Decision:**`、一行 `**Reason:**`，
+  以及附有議題連結的 `**Prior requests:**` 清單
+- 分流工作流程應及早讀取所有 `.out-of-scope/*.md` 檔案，
+  並依概念相似度將傳入的議題與它們比對
 
-**Acceptance criteria:**
-- [ ] Closing a feature as wontfix creates/updates a file in `.out-of-scope/`
-- [ ] The file includes the decision, reasoning, and link to the closed issue
-- [ ] If a matching `.out-of-scope/` file already exists, the new issue is
-      appended to its "Prior requests" list rather than creating a duplicate
-- [ ] During triage, existing `.out-of-scope/` files are checked and surfaced
-      when a new issue matches a prior rejection
+**驗收條件：**
+- [ ] 以 wontfix 關閉某項功能時，會建立/更新 `.out-of-scope/` 中的檔案
+- [ ] 該檔案包含決定、理由，以及已關閉議題的連結
+- [ ] 如果已存在相符的 `.out-of-scope/` 檔案，新議題會
+      附加到其「Prior requests」清單，而不是建立重複的檔案
+- [ ] 分流期間，會檢查現有的 `.out-of-scope/` 檔案，並在
+      新議題與先前被拒絕的項目相符時顯示出來
 
-**Out of scope:**
-- Automated matching (human confirms the match)
-- Reopening previously rejected features
-- Bug reports (only enhancement rejections go to `.out-of-scope/`)
+**不在範圍內：**
+- 自動比對（由人員確認相符）
+- 重新開啟先前被拒絕的功能
+- 錯誤回報（只有功能強化的拒絕會進入 `.out-of-scope/`）
 ```
 
-### 良好的 Agent 簡報 (PR)
+### 好的代理程式簡報（PR）
 
-對於 PR，「目前行為」描述了差異的狀態，簡報要求 Agent 完成或修復它，而非從頭建構。
+對於 PR，「目前行為」描述的是 diff 的狀態，而簡報要求代理程式完成或修正它，而不是從頭建構。
 
 ```markdown
 ## Agent Brief
 
-**Category:** enhancement
-**Summary:** Finish the contributor's `--json` output flag for `triage list`
+**類別：** enhancement
+**摘要：** 完成貢獻者為 `triage list` 所做的 `--json` 輸出旗標
 
-**Current behavior:**
-The PR adds a `--json` flag that serializes the issue list to JSON. The happy
-path works and the diff matches the project's command structure. Two gaps
-remain: errors are still printed as human text (not JSON), and the new flag has
-no test coverage.
+**目前行為：**
+此 PR 新增了一個將議題清單序列化為 JSON 的 `--json` 旗標。正常
+路徑可運作，且 diff 符合專案的指令結構。仍有兩個缺口：
+錯誤仍以人類可讀的文字輸出（而非 JSON），且新旗標
+沒有測試涵蓋。
 
-**Desired behavior:**
-With `--json`, all output (including errors) is well-formed JSON on stdout,
-and the command's exit codes are unchanged. The existing human-readable output
-is untouched when the flag is absent.
+**期望行為：**
+使用 `--json` 時，所有輸出（包括錯誤）都是格式正確的 JSON 並輸出到 stdout，
+且指令的結束碼不變。旗標不存在時，現有的人類可讀輸出
+保持不變。
 
-**Key interfaces:**
-- The command's error path should emit `{ "error": string }` under `--json`
-  instead of the plain-text error
-- Reuse the existing serializer the PR already added; don't introduce a second
+**關鍵介面：**
+- 在 `--json` 下，指令的錯誤路徑應輸出 `{ "error": string }`，
+  而不是純文字錯誤
+- 重用此 PR 已加入的現有序列化器；不要引入第二個
 
-**Acceptance criteria:**
-- [ ] `triage list --json` emits valid JSON for both success and error cases
-- [ ] Exit codes match the non-JSON command
-- [ ] A test covers the `--json` success output and one error case
-- [ ] Default (non-JSON) output is byte-for-byte unchanged
+**驗收條件：**
+- [ ] `triage list --json` 在成功與錯誤情況下都輸出有效的 JSON
+- [ ] 結束碼與非 JSON 指令相符
+- [ ] 有一個測試涵蓋 `--json` 的成功輸出與一個錯誤情況
+- [ ] 預設（非 JSON）輸出在位元組層級完全不變
 
-**Out of scope:**
-- Adding `--json` to any other command
-- Changing the JSON shape of the success payload the PR already defined
+**不在範圍內：**
+- 將 `--json` 加到任何其他指令
+- 變更此 PR 已定義的成功承載的 JSON 結構
 ```
 
-### 不良的 Agent 簡報
+### 不好的代理程式簡報
 
 ```markdown
 ## Agent Brief
 
-**Summary:** Fix the triage bug
+**摘要：** 修正分流的錯誤
 
-**What to do:**
-The triage thing is broken. Look at the main file and fix it.
-The function around line 150 has the issue.
+**要做的事：**
+分流那個東西壞了。看一下主要檔案並修好它。
+第 150 行左右的函式有問題。
 
-**Files to change:**
-- src/triage/handler.ts (line 150)
-- src/types.ts (line 42)
+**要變更的檔案：**
+- src/triage/handler.ts（第 150 行）
+- src/types.ts（第 42 行）
 ```
 
-這樣是不良的，因為：
+這份簡報不好，因為：
 - 沒有類別
-- 描述模糊（「分流的東西壞了」）
-- 參照將會過期的檔案路徑和行號
-- 沒有驗收準則
-- 沒有範圍邊界
-- 沒有目前行為與預期行為的說明
+- 描述含糊（「分流那個東西壞了」）
+- 參照了會過時的檔案路徑與行號
+- 沒有驗收條件
+- 沒有範圍界線
+- 沒有描述目前行為與期望行為的差異

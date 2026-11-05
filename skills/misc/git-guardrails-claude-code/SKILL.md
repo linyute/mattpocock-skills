@@ -1,42 +1,42 @@
 ---
-name: 'git-guardrails-claude-code'
-description: '設定 Claude Code 勾點，在危險的 git 指令（push、reset --hard、clean、branch -D 等）執行前予以封鎖。當使用者想要防止破壞性的 git 操作、新增 git 安全勾點，或在 Claude Code 中封鎖 git push/reset 時使用。'
+name: git-guardrails-claude-code
+description: '設定 Claude Code 掛鉤，在危險的 git 指令（push、reset --hard、clean、branch -D 等）執行之前將其封鎖。適用於使用者想防止具破壞性的 git 操作、加入 git 安全掛鉤，或在 Claude Code 中封鎖 git push/reset 時。'
 ---
 
-# 設定 Git 防護機制
+# 設定 Git 護欄
 
-設定 PreToolUse 勾點，在 Claude 執行危險的 git 指令前進行攔截並封鎖。
+設定一個 PreToolUse 掛鉤，在 Claude 執行危險的 git 指令之前攔截並封鎖它們。
 
-## 被封鎖的項目
+## 會被封鎖的項目
 
-- `git push`（包含 `--force` 在內的所有變體）
+- `git push`（所有變體，包括 `--force`）
 - `git reset --hard`
 - `git clean -f` / `git clean -fd`
 - `git branch -D`
 - `git checkout .` / `git restore .`
 
-當被封鎖時，Claude 會看到一則訊息，告知其無權存取這些指令。
+被封鎖時，Claude 會看到一則訊息，告知它沒有權限存取這些指令。
 
 ## 步驟
 
 ### 1. 詢問範圍
 
-詢問使用者：**僅為此專案**（`.claude/settings.json`）安裝，還是**為所有專案**（`~/.claude/settings.json`）安裝？
+詢問使用者：要安裝在**僅此專案**（`.claude/settings.json`），還是**所有專案**（`~/.claude/settings.json`）？
 
-### 2. 複製勾點指令碼
+### 2. 複製掛鉤指令碼
 
 隨附的指令碼位於：[scripts/block-dangerous-git.sh](scripts/block-dangerous-git.sh)
 
-根據範圍將其複製到目標位置：
+依範圍將它複製到目標位置：
 
 - **專案**：`.claude/hooks/block-dangerous-git.sh`
 - **全域**：`~/.claude/hooks/block-dangerous-git.sh`
 
-使用 `chmod +x` 使其具備可執行權限。
+以 `chmod +x` 使其可執行。
 
-### 3. 將勾點新增至設定
+### 3. 將掛鉤加入設定
 
-新增至相應的設定檔：
+加入到適當的設定檔：
 
 **專案**（`.claude/settings.json`）：
 
@@ -78,11 +78,11 @@ description: '設定 Claude Code 勾點，在危險的 git 指令（push、reset
 }
 ```
 
-若設定檔已存在，將該勾點合併至現有的 `hooks.PreToolUse` 陣列中。請勿覆寫其他設定。
+如果設定檔已經存在，請將掛鉤合併到既有的 `hooks.PreToolUse` 陣列中。不要覆寫其他設定。
 
-### 4. 詢問自訂需求
+### 4. 詢問是否要自訂
 
-詢問使用者是否要從封鎖清單中新增或移除任何模式。相應編輯複製的指令碼。
+詢問使用者是否想從封鎖清單中新增或移除任何模式。並據此編輯複製過去的指令碼。
 
 ### 5. 驗證
 
@@ -92,4 +92,4 @@ description: '設定 Claude Code 勾點，在危險的 git 指令（push、reset
 echo '{"tool_input":{"command":"git push origin main"}}' | <path-to-script>
 ```
 
-應以代碼 2 結束並在 stderr 印出 BLOCKED 訊息。
+應以結束碼 2 結束，並將 BLOCKED 訊息輸出到 stderr。

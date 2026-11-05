@@ -1,5 +1,5 @@
 interface:
   display_name: "Setup TS Deep Modules"
-  short_description: "Enforce deep TypeScript modules"
+  short_description: "強制使用深層 TypeScript 模組"
 policy:
   allow_implicit_invocation: false

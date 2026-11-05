@@ -1,5 +1,49 @@
 # mattpocock-skills
 
+## 1.3.2
+
+### Patch Changes
+
+- [#1194](https://github.com/mattpocock/skills/pull/1194) [`b645f47`](https://github.com/mattpocock/skills/commit/b645f47de3e17ed3bf60586c9bebb8092e0f79fd) 感謝 [@mattpocock](https://github.com/mattpocock)！`ask-matt` 現在會先讀取技能的 `SKILL.md`，再說明技能的用途或建議略過某個步驟，而不是依賴自己的一行摘要（[#614](https://github.com/mattpocock/skills/issues/614)）。
+
+- [#1304](https://github.com/mattpocock/skills/pull/1304) [`5beb35b`](https://github.com/mattpocock/skills/commit/5beb35b040e3de97e54fa9e386d7e42d15c295c2) 感謝 [@mattpocock](https://github.com/mattpocock)！`chief-of-staff` 現在會將記憶保存在 LLM wiki 中（包含 `index.md` 和每個主題各自的頁面，透過 ingest、query 和 lint 維護），並以歷史紀錄的方式撰寫：每項說法都會標註日期，所有與程式碼相關的說法也會引用其成立時的 commit。
+
+- [#1208](https://github.com/mattpocock/skills/pull/1208) [`3da8c01`](https://github.com/mattpocock/skills/commit/3da8c01116264675eeefbd6e9d59c734de9095cc) 感謝 [@mattpocock](https://github.com/mattpocock)！`code-review` 現在會在儲存庫中搜尋標準文件，並一律將 `CODING_STANDARDS.md` / `CONTRIBUTING.md` 提供給 Standards 子代理人（[#1065](https://github.com/mattpocock/skills/issues/1065)）；讓兩個子代理人在前景執行並採用其回報（[#1073](https://github.com/mattpocock/skills/issues/1073)）；並透過提供的追蹤器文件解析 issue 追蹤器，而非使用寫死的路徑（[#937](https://github.com/mattpocock/skills/issues/937)）。
+
+- [#1209](https://github.com/mattpocock/skills/pull/1209) [`f3fc563`](https://github.com/mattpocock/skills/commit/f3fc5632f401156837ee3872f14fe33ccf1024ea) 感謝 [@mattpocock](https://github.com/mattpocock)！`diagnosing-bugs` 第 5 階段現在會要求代理人將強制突變與未修改的副本進行 `diff`，確認確實有變更後才採信測試失敗結果，避免沒有實際修改的編輯被誤認為失敗測試（[#955](https://github.com/mattpocock/skills/issues/955)）。
+
+- [#1187](https://github.com/mattpocock/skills/pull/1187) [`e0efb6e`](https://github.com/mattpocock/skills/commit/e0efb6e7435ebb420d8a25d6816ed1ebaa2d23d2) 感謝 [@mattpocock](https://github.com/mattpocock)！修正 GitHub 追蹤器範本的外部 PR 清單，該清單原先會因 `authorAssociation` 而失敗（[#468](https://github.com/mattpocock/skills/issues/468)，感謝 @lofi-coding）。請重新執行 `/setup-matt-pocock-skills` 以更新 `docs/agents/issue-tracker.md`。
+
+- [#1169](https://github.com/mattpocock/skills/pull/1169) [`59db609`](https://github.com/mattpocock/skills/commit/59db609eb1e18aaf59b63284d0e52255aff0c63c) 感謝 [@mattpocock](https://github.com/mattpocock)！`setup-matt-pocock-skills` 撰寫的 GitHub issue 追蹤器範本現在會指示代理人只在使用者自己的儲存庫中建立 issue，絕不可建立在 `mattpocock/skills`，並在首次執行 `gh issue create` 前確認目標儲存庫。曾有代理人在此儲存庫的複本或 fork 中工作時，將規格與 tickets 建立在這裡（[#541](https://github.com/mattpocock/skills/issues/541) 至 [#550](https://github.com/mattpocock/skills/issues/550)）。
+
+- [#1193](https://github.com/mattpocock/skills/pull/1193) [`95249b0`](https://github.com/mattpocock/skills/commit/95249b0b49782349740fd9b8c6ce32b4e59e497a) 感謝 [@mattpocock](https://github.com/mattpocock)！`grilling` 會調整每個問題的措辭，讓「是」代表接受建議的答案，避免同意時卻等於回答「否」（[#706](https://github.com/mattpocock/skills/issues/706)）。
+
+- [#1184](https://github.com/mattpocock/skills/pull/1184) [`4f4e943`](https://github.com/mattpocock/skills/commit/4f4e9433bbb7c4957ef33b1ea26686fb7c2a4cf4) 感謝 [@mattpocock](https://github.com/mattpocock)！`handoff` 現在會明確指出作業系統暫存目錄的位置（`$TMPDIR`，否則為 `/tmp`；Windows 則為 `%TEMP%`），讓代理人不必再猜測（[#272](https://github.com/mattpocock/skills/issues/272)）。
+
+- [#1189](https://github.com/mattpocock/skills/pull/1189) [`e48341a`](https://github.com/mattpocock/skills/commit/e48341a3d412cfeba4b9a79d3fd0331fc376ba82) 感謝 [@mattpocock](https://github.com/mattpocock)！`implement` 現在會對 `tdd` 和 `code-review` 呼叫 Skill 工具，而非僅以文字提及 `/skill`，以符合 [#878](https://github.com/mattpocock/skills/issues/878) 的要求。
+
+- [#1196](https://github.com/mattpocock/skills/pull/1196) [`6d6a5b9`](https://github.com/mattpocock/skills/commit/6d6a5b9072f47ee7ba1d972d8ce0ee98b7ed4394) 感謝 [@mattpocock](https://github.com/mattpocock)！`implement` 會從 issue 追蹤器取得提供的 ticket 參照，並在開始前說明其標題；若參照不明確，則會先詢問（[#700](https://github.com/mattpocock/skills/issues/700)）。
+
+- [#1228](https://github.com/mattpocock/skills/pull/1228) [`ed0de59`](https://github.com/mattpocock/skills/commit/ed0de59eb5de8c2730a650cc69f588ffa64c1040) 感謝 [@mattpocock](https://github.com/mattpocock)！`setup-matt-pocock-skills` 現在會在建立無法連線的 GitHub/GitLab 追蹤器前設定 git remote（[#1201](https://github.com/mattpocock/skills/issues/1201)），並提供選項，將舊版 `CONTEXT.md` / `CONTEXT-MAP.md` 以 `git mv` 改名為 `GLOSSARY`（[#1176](https://github.com/mattpocock/skills/issues/1176)）。GitHub 範本會在關閉 issue 前留言（[#873](https://github.com/mattpocock/skills/issues/873)）、讀取 PR 內文及留言（[#1138](https://github.com/mattpocock/skills/issues/1138)）、使用原生 `gh` 旗標將 **Blocking** 移至 Conventions（[#855](https://github.com/mattpocock/skills/issues/855)），並指出計算未關閉阻擋項目的指令（[#1118](https://github.com/mattpocock/skills/issues/1118)）。GitLab 範本使用 `-O json` 列出 MRs，並指出 frontier 查詢所用的指令（[#1143](https://github.com/mattpocock/skills/issues/1143)）。請重新執行 `/setup-matt-pocock-skills` 以更新 `docs/agents/`。
+
+- [#1197](https://github.com/mattpocock/skills/pull/1197) [`5b7cade`](https://github.com/mattpocock/skills/commit/5b7cade4d68947f34dae71326a0ce89f09e22c9c) 感謝 [@mattpocock](https://github.com/mattpocock)！`setup-matt-pocock-skills` 現在會在 GitHub/GitLab 建立缺少的分流標籤（[#616](https://github.com/mattpocock/skills/issues/616)）、修正 GitLab 範本中的 `glab` 指令（[#635](https://github.com/mattpocock/skills/issues/635)）、使用 `--json` 讀取 GitHub issues，確保取得標籤和內文（[#733](https://github.com/mattpocock/skills/issues/733)），並在 `triage-labels.md` 中標示「我們追蹤器中的標籤」欄位（[#801](https://github.com/mattpocock/skills/issues/801)）。請重新執行 `/setup-matt-pocock-skills` 以更新 `docs/agents/`。
+
+- [#1341](https://github.com/mattpocock/skills/pull/1341) [`7739eae`](https://github.com/mattpocock/skills/commit/7739eaed7f8f3915437a8def198a6d0d7206dbc7) 感謝 [@mattpocock](https://github.com/mattpocock)！會派送子代理人的技能（`implement-spec`、`code-review`、`codebase-design`、`improve-codebase-architecture`、`wayfinder`、`research`、`grilling`、`chief-of-staff`）現在都會要求每個子代理人使用全新的 context window，而非分叉目前的對話。部分執行環境（如 Codex）預設會分叉對話，這會破壞使用子代理人原本要取得的乾淨上下文。
+
+- [#1192](https://github.com/mattpocock/skills/pull/1192) [`3f59913`](https://github.com/mattpocock/skills/commit/3f599139104dfceabc7754eeb91319802f85e042) 感謝 [@mattpocock](https://github.com/mattpocock)！`tdd` 現在會為每個建議的 seam 加上一行說明，指出它能捕捉及無法捕捉的情況，讓選擇 seam 不再只能靠猜測（[#607](https://github.com/mattpocock/skills/issues/607)）。
+
+- [#1183](https://github.com/mattpocock/skills/pull/1183) [`ad5400b`](https://github.com/mattpocock/skills/commit/ad5400b930b297b0c0cb231ff1ffe42a7da666aa) 感謝 [@mattpocock](https://github.com/mattpocock)！`teach` 的測驗會隨機改變正確答案所在的位置（[#611](https://github.com/mattpocock/skills/issues/611)）。
+
+- [#1183](https://github.com/mattpocock/skills/pull/1183) [`ad5400b`](https://github.com/mattpocock/skills/commit/ad5400b930b297b0c0cb231ff1ffe42a7da666aa) 感謝 [@mattpocock](https://github.com/mattpocock)！`teach` 現在會將工作區寫入執行指令時所在的目錄，而非技能資料夾（[#377](https://github.com/mattpocock/skills/issues/377)）。
+
+- [#1188](https://github.com/mattpocock/skills/pull/1188) [`cffab50`](https://github.com/mattpocock/skills/commit/cffab50350e3d96688f63f890f4d7ca0e6007cfe) 感謝 [@mattpocock](https://github.com/mattpocock)！`to-tickets` 會將每張 ticket 建立為來源 issue 的子 issue（GitHub 追蹤器範本現在提供相應指令），並在阻擋關係是原生連結時省略 `## Blocked by`。請重新執行 `/setup-matt-pocock-skills` 以更新 `docs/agents/issue-tracker.md`。感謝 @richardwhatever（[#554](https://github.com/mattpocock/skills/issues/554)）和 @adamslowe（[#262](https://github.com/mattpocock/skills/issues/262)）。
+
+- [#1181](https://github.com/mattpocock/skills/pull/1181) [`8295b8e`](https://github.com/mattpocock/skills/commit/8295b8e10d4cdb6cce772a56dda7b7c37075074d) 感謝 [@mattpocock](https://github.com/mattpocock)！`wayfinder` 不再將地圖或 tickets 標記為 `ready-for-agent`（[#518](https://github.com/mattpocock/skills/issues/518)）、只使用實際存在的 issue ID 撰寫交叉參照（[#507](https://github.com/mattpocock/skills/issues/507)）、不再從研究分支建立 PR（[#576](https://github.com/mattpocock/skills/issues/576)），並依標籤名稱的類型解決各張 ticket（[#625](https://github.com/mattpocock/skills/issues/625)）。感謝 @jcwayne、@baob、@rynz 和 @sponge-b0b。
+
+- [#1237](https://github.com/mattpocock/skills/pull/1237) [`49dd158`](https://github.com/mattpocock/skills/commit/49dd158d1076134a641b33efb035946536778336) 感謝 [@mattpocock](https://github.com/mattpocock)！`wizard` 範本修正：`_existing` 會解碼以雙引號括起的 `.env` 值，因此按 Enter 保留現有值時不會再把引號一併存入（[#1220](https://github.com/mattpocock/skills/issues/1220)）；各階段會在 `run_wizard` 中執行，因此執行期間修改腳本不會中斷程序（[#1142](https://github.com/mattpocock/skills/issues/1142)）；`tput clear` 失敗時，`_clear` 會改用 ANSI 控制序列（[#1081](https://github.com/mattpocock/skills/issues/1081)）；`write_env` 也會設定 shell 變數（[#1041](https://github.com/mattpocock/skills/issues/1041)）；移除未使用的 `RED`（[#1003](https://github.com/mattpocock/skills/issues/1003)）。
+
+- [#1198](https://github.com/mattpocock/skills/pull/1198) [`868c4cf`](https://github.com/mattpocock/skills/commit/868c4cf20cb7e08bc805c388ff1f305dbedd261a) 感謝 [@mattpocock](https://github.com/mattpocock)！`wizard` 範本修正：`ask` 使用 Readline，讓方向鍵能移動游標（[#741](https://github.com/mattpocock/skills/issues/741)）；`write_env` 以單引號括住值，確保空格、`#`、`$` 和引號在 `source` 與 dotenv 中都能保留（[#770](https://github.com/mattpocock/skills/issues/770)）；沒有可用的瀏覽器啟動工具時，`open_url` 會顯示請使用者自行開啟的警告（[#774](https://github.com/mattpocock/skills/issues/774)）；`write_env` 可透過符號連結寫入 `.env`，並保留既有檔案的權限模式（[#811](https://github.com/mattpocock/skills/issues/811)）；`ask` 和 `ask_secret` 遇到 EOF 時會停止並回報錯誤，不再不斷重試（[#852](https://github.com/mattpocock/skills/issues/852)）。
+
 ## 1.3.1
 
 ### 修補變更

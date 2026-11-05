@@ -1,12 +1,12 @@
-# 好的與壞的測試
+# 好測試與壞測試
 
-## 好的測試
+## 好測試
 
-**整合風格**：透過真實介面進行測試，而非模擬內部組件。
+**整合式風格**：透過真實的介面進行測試，而不是對內部部件做模擬。
 
 ```typescript
-// 良好：測試可觀察的行為
-test("user can checkout with valid cart", async () => {
+// 好：測試可觀察的行為
+test("使用者可以用有效的購物車結帳", async () => {
   const cart = createCart();
   cart.add(product);
   const result = await checkout(cart, paymentMethod);
@@ -14,64 +14,64 @@ test("user can checkout with valid cart", async () => {
 });
 ```
 
-特性：
+特徵：
 
-- 測試使用者/呼叫者在乎的行為
-- 僅使用公開 API
-- 在內部重構中依然有效
+- 測試使用者/呼叫者關心的行為
+- 只使用公開 API
+- 能撐過內部重構
 - 描述做什麼（WHAT），而非怎麼做（HOW）
-- 每次測試一個邏輯斷言
+- 每個測試一個邏輯斷言
 
-## 壞的測試
+## 壞測試
 
 **實作細節測試**：與內部結構耦合。
 
 ```typescript
-// 不良：測試實作細節
-test("checkout calls paymentService.process", async () => {
+// 壞：測試實作細節
+test("結帳會呼叫 paymentService.process", async () => {
   const mockPayment = jest.mock(paymentService);
   await checkout(cart, payment);
   expect(mockPayment.process).toHaveBeenCalledWith(cart.total);
 });
 ```
 
-危險信號：
+警訊：
 
 - 模擬內部協作者
 - 測試私有方法
-- 斷言呼叫次數/順序
-- 在無行為變更的重構中測試損壞
-- 測試名稱描述怎麼做（HOW）而非做什麼（WHAT）
-- 透過外部手段而非介面進行驗證
+- 對呼叫次數/順序進行斷言
+- 在不改變行為的重構時測試就壞掉
+- 測試名稱描述的是怎麼做（HOW）而非做什麼（WHAT）
+- 透過外部手段而非介面來驗證
 
 ```typescript
-// 不良：繞過介面進行驗證
-test("createUser saves to database", async () => {
+// 壞：繞過介面進行驗證
+test("createUser 會儲存到資料庫", async () => {
   await createUser({ name: "Alice" });
   const row = await db.query("SELECT * FROM users WHERE name = ?", ["Alice"]);
   expect(row).toBeDefined();
 });
 
-// 良好：透過介面進行驗證
-test("createUser makes user retrievable", async () => {
+// 好：透過介面進行驗證
+test("createUser 讓使用者可被取回", async () => {
   const user = await createUser({ name: "Alice" });
   const retrieved = await getUser(user.id);
   expect(retrieved.name).toBe("Alice");
 });
 ```
 
-**套套邏輯測試**：預期值重述實作，因此測試在結構上必定通過。
+**套套邏輯測試（Tautological tests）**：預期值只是重述實作，因此測試在構造上必然通過。
 
 ```typescript
-// 不良：預期值以程式碼計算的方式重新計算
-test("calculateTotal sums line items", () => {
+// 壞：預期值以程式碼計算的方式重新計算
+test("calculateTotal 加總明細項目", () => {
   const items = [{ price: 10 }, { price: 5 }];
   const expected = items.reduce((sum, i) => sum + i.price, 0);
   expect(calculateTotal(items)).toBe(expected);
 });
 
-// 良好：預期值是獨立且已知的常值
-test("calculateTotal sums line items", () => {
+// 好：預期值是獨立且已知的字面值
+test("calculateTotal 加總明細項目", () => {
   expect(calculateTotal([{ price: 10 }, { price: 5 }])).toBe(15);
 });
 ```
