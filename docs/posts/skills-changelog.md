@@ -2,6 +2,7 @@
 
 | 文章 | 逐字稿 |
 | :--- | :----- |
+| [Home Repo 模式](./the-home-repo-pattern.md) | [Home Repo：完美的多儲存庫 Agent 設定方案](./the_home_repo_the_perfect_multi-repo_agent_setup.md) |
 | [v1.3：/implement-spec、/pr、/retro 與 GLOSSARY.md](./skills-changelog-v1-3-implement-spec-pr-retro-and-glossary.md) | [新技能登場！v1.3 帶來 /pr、/implement-spec 與 /retro](./new_skills_v1.3.md) |
 | | [25 個代理技能，提升你在 GitHub Copilot 的工作流程](./25_agent_skills_to_improve_your_workflow_in_gitHub_copilot.md) |
 | [v1.2: /wait-what, /writing-for-agents, Claude Code 外掛程式，以及更多](./skills-changelog-v1-2-wait-what-writing-for-agents-claude-code-plugin-and-more.md) | [新技能登場！v1.2 帶來 Wait What、Writing for Agents，並修復 Grill me](./new_skills_v1.2.md) |
