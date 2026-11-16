@@ -20,6 +20,7 @@ nav:
   - 文章:
     - 一套完整的端到端 AI 開發工作流程: ./posts/skills_a_complete_ai_coding_workflow_end_to_end.md
     - 25 個代理技能，提升你在 GitHub Copilot 的工作流程: ./posts/25_agent_skills_to_improve_your_workflow_in_gitHub_copilot.md
+    - AI 輔助程式設計完整工作流程實戰演練: ./posts/ai-engineer-full-walkthrough-workflow-for-ai-coding.md
     - 變更記錄: ./posts/skills-changelog.md
     - 其他連結: ./posts/other-links.md
   - 工程技能:
