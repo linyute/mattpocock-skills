@@ -53,5 +53,3 @@ nav:
     - to-questionnaire: ./productivity/to-questionnaire.md
     - wait-what: ./productivity/wait-what.md
     - writing-for-agents: ./productivity/writing-for-agents.md
-  - 代理技能:
-    - triage-labels: ./agents/triage-labels.md

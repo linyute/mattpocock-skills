@@ -12,3 +12,4 @@
 - [Matt Pocock 新 skill 解析！大神現在是怎麼工作的？](https://www.youtube.com/watch?v=QqhyqMvdx5Q)
 - [700 萬人下載的 /grill-me，Matt Pocock 到底寫了什麼？](https://www.youtube.com/watch?v=aR97E7aKEgg)
 - [AI 編碼的完整工作流：從模糊需求到自主代理｜七階段走查 by Matt Pocock｜完整重點整理｜繁體中文](https://www.youtube.com/watch?v=WyShIwqXFiE)
+- [EP412 - Matt Pocock 怎麼 Code Review？解決海量 PR 的五個心法](https://www.youtube.com/watch?v=T-5FW3KRpgI)

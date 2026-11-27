@@ -2,6 +2,7 @@
 
 | 文章 | 逐字稿 |
 | :--- | :----- |
+| [看我用 mattpocock/skills 交付一個 21,000 行的功能](./watch-me-ship-a-21-000-line-feature-with-mattpocock-skills.md) | [看我用 mattpocock/skills 交付一個 21,000 行的功能](./watch_me_ship_a_21_000_line_feature_with_mattpocock_skills.md) |
 | [Home Repo 模式](./the-home-repo-pattern.md) | [Home Repo：完美的多儲存庫 Agent 設定方案](./the_home_repo_the_perfect_multi-repo_agent_setup.md) |
 | [v1.3：/implement-spec、/pr、/retro 與 GLOSSARY.md](./skills-changelog-v1-3-implement-spec-pr-retro-and-glossary.md) | [新技能登場！v1.3 帶來 /pr、/implement-spec 與 /retro](./new_skills_v1.3.md) |
 | | [25 個代理技能，提升你在 GitHub Copilot 的工作流程](./25_agent_skills_to_improve_your_workflow_in_gitHub_copilot.md) |
