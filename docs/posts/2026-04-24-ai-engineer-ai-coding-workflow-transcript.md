@@ -332,4 +332,4 @@ AI 隨即修正了計畫，將第一個任務改為：**「完成課程時發放
 
 ---
 
-[翻譯自 Full Walkthrough: Workflow for AI Coding — AI Engineer · Modern Creator](https://moderncreator.app/2026-04-24-ai-engineer-full-walkthrough-workflow-for-ai-coding)
+[翻譯自 Full Walkthrough: Workflow for AI Coding — Matt Pocock](https://ai.engineer/talks/-QFHIoCo-Ko-ai-coding-workflow)
